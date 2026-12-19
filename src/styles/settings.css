@@ -8,6 +8,8 @@
 .set-line .seg { align-self: flex-start; }
 .set-line .seg button { padding: 6px 10px; }
 .data-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+/* Buttons drop below the text on phones instead of squeezing it. */
+.data-row .grow { flex-basis: 200px; }
 .data-row h3 { margin-bottom: 2px; }
 .settings .page-head { margin-bottom: 0; }
 .sync-error { display: flex; align-items: center; gap: 6px; color: var(--red); font-weight: 700; font-size: 0.88rem; margin-top: 4px; }
