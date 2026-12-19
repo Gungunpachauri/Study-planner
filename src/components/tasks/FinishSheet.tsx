@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { confetti } from '../../lib/fx';
 import { fmtMin, todayStr } from '../../logic/dates';
 import type { Task } from '../../logic/types';
+import { cheer } from '../../store/cheer';
 import { useStore } from '../../store/store';
 import { toast } from '../../store/toast';
 import { Hearts, Sheet } from '../kit';
@@ -28,6 +29,7 @@ export function FinishSheet({ task, onClose }: { task: Task; onClose: () => void
     } else {
       toast({ icon: CircleCheck, text: `Nice! ${fmtMin(spent)} logged.` });
     }
+    cheer();
     onClose();
   };
 

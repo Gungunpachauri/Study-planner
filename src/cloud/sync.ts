@@ -76,7 +76,8 @@ function startSync(uid: string): () => void {
       if (m.changed) {
         if (col === 'settings') {
           const { id: _id, ...settings } = m.items[0] ?? { id: 'main' };
-          patch.settings = { ...data.settings, ...settings };
+          // Cleared first, so a choice that is gone from the cloud does not come back from here.
+          patch.settings = { ...data.settings, stickers: undefined, palette: undefined, ...settings };
         } else {
           // Problems and notes are listed newest first.
           patch[col] =
@@ -97,7 +98,7 @@ function startSync(uid: string): () => void {
     sending = true;
     setStatus('syncing');
     // A picture that fails is tried again later; it must not hold back the notes.
-    if (ops.some((o) => o.col === 'notes')) await pictures.send().catch((e) => console.warn('Picture not sent yet', e));
+    if (ops.some((o) => o.col === 'notes' || o.col === 'settings')) await pictures.send().catch((e) => console.warn('Picture not sent yet', e));
     if (stopped) return;
     try {
       for (let i = 0; i < ops.length; i += BATCH) {

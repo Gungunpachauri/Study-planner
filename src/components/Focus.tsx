@@ -4,6 +4,7 @@ import { chime } from '../lib/fx';
 import { fmtClock, fmtMin } from '../logic/dates';
 import { focusElapsedMs, useStore } from '../store/store';
 import { toast } from '../store/toast';
+import { Floaties } from './Floaties';
 import { Mochi } from './Mochi';
 import { TopicRecap } from './notes/TopicRecap';
 import { SubjectIcon } from './icons';
@@ -82,12 +83,13 @@ export function Focus() {
   const steps = !isBreak && !!task?.steps?.length;
 
   return (
-    <div className={`focus ${isBreak ? 'break' : ''}`}>
+    <div className={`focus ${isBreak ? 'break' : ''} ${focus.pausedAt ? 'paused' : ''}`}>
+      <Floaties />
       <button className="focus-min ghost round" onClick={() => st.minimizeFocus(true)} title="Minimize" aria-label="Minimize">
         <Minimize2 size={18} />
       </button>
       <div className={`focus-card ${steps ? 'with-steps' : ''}`}>
-        <Mochi mood={over ? 'cheer' : isBreak ? 'sleep' : focus.pausedAt ? 'think' : 'happy'} size={96} className="focus-mochi sticker" />
+        <Mochi mood={over ? 'cheer' : isBreak ? 'sleep' : focus.pausedAt ? 'think' : 'happy'} size={96} className="focus-mochi sticker" spot={isBreak ? 'break' : over ? 'done' : 'focus'} playful />
         <div className="focus-main">
           <div className="focus-kicker">{isBreak ? 'Break time · stretch and sip some water' : over ? 'You did it!' : focus.pausedAt ? 'Paused' : 'Focus session'}</div>
           {!isBreak && (

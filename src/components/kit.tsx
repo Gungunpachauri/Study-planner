@@ -138,7 +138,7 @@ export function Empty({ icon: Icon, title, children }: { icon: LucideIcon; title
   return (
     <div className="empty">
       <div className="empty-art">
-        <Mochi mood="think" size={96} />
+        <Mochi mood="think" size={96} spot="empty" playful />
         <span className="empty-badge"><Icon size={18} strokeWidth={2.6} /></span>
       </div>
       <h3>{title}</h3>

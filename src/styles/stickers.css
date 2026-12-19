@@ -1,0 +1,100 @@
+/* Your own stickers, and the movement around them */
+
+.mochi { width: var(--size); min-height: calc(var(--size) * 0.92); }
+.mochi-in { display: grid; place-items: end center; width: 100%; height: 100%; transform-origin: 50% 100%; }
+.mochi .cat { display: block; width: 100%; height: auto; overflow: visible; }
+.my-sticker { display: block; width: 100%; height: 100%; object-fit: contain; }
+.mochi .my-sticker { height: var(--size); user-select: none; }
+.my-sticker[hidden] { display: none; }
+/* Your own pictures often have small details, so they get more room here. */
+.mochi-says .mochi:has(.my-sticker:not([hidden])) { --size: 124px !important; }
+.spin { animation: spin 1s linear infinite; }
+
+/* Mochi blinks and twitches its ears */
+.cat-eyes { transform-origin: 60px 63px; animation: blink 4.6s infinite; }
+.cat-ears { transform-origin: 60px 40px; animation: twitch 6.4s infinite; }
+.jump { animation: jump 0.75s cubic-bezier(.3,.7,.4,1); }
+.mochi-says .mochi, .focus-mochi, .empty .mochi { cursor: pointer; }
+.empty .mochi { animation: sway 4s ease-in-out infinite; transform-origin: 50% 100%; }
+.tell .mochi, .buddy-head .mochi { animation: sway 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.brand:hover .mochi-in, .buddy-button:hover .mochi-in { animation: jump 0.75s cubic-bezier(.3,.7,.4,1); }
+.buddy-button .mochi { animation: peek 7s ease-in-out infinite; }
+.focus.paused .focus-mochi, .focus.paused .floaties svg { animation-play-state: paused; }
+
+/* things that react when you use them */
+.tab:hover svg, .tabbar button.on svg { animation: wiggle 0.5s; }
+.subject-card:hover .sicon, .up-next:hover .sicon { animation: wiggle 0.5s; }
+.chip.streak.lit svg { animation: flicker 1.8s ease-in-out infinite; transform-origin: 50% 90%; }
+
+/* shapes drifting up behind the page */
+.floaties { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.floaties svg { position: absolute; top: 100%; opacity: 0.75; animation: drift linear infinite; }
+
+/* the celebration */
+.cheer {
+  position: fixed; left: 50%; bottom: 84px; z-index: 290; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  transform: translateX(-50%); pointer-events: none; animation: cheer 3.4s both;
+}
+.cheer .mochi-in { animation: hop 0.62s ease-in-out infinite alternate; }
+.cheer-bubble {
+  background: var(--page); color: var(--ink); border: 2.5px solid var(--line); border-radius: 20px; padding: 8px 18px; box-shadow: var(--sh);
+  font-family: var(--display); font-size: 1.25rem; font-weight: 800; white-space: nowrap;
+}
+.heart-bit { position: fixed; z-index: 310; pointer-events: none; font-style: normal; line-height: 1; }
+
+/* Settings */
+.stickers-card { display: flex; flex-direction: column; gap: 18px; }
+.stickers-card h3 { margin-bottom: 2px; }
+.stickers-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.stickers-head .grow { flex-basis: 260px; }
+.spots { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 16px; }
+.spot { position: relative; display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.spot-pick {
+  width: 100%; aspect-ratio: 1; padding: 10px; margin-bottom: 8px; border-style: dashed; border-radius: 20px;
+  background: var(--page-2); color: var(--muted); box-shadow: none; overflow: hidden;
+}
+.spot-pick:has(.my-sticker:not([hidden])) { border-style: solid; box-shadow: 2px 2px 0 var(--line); }
+.spot-pick .my-sticker { min-width: 0; min-height: 0; }
+.spot-remove { position: absolute; top: -8px; right: -8px; width: 30px; height: 30px; padding: 0; border-radius: 50%; }
+.dots { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); }
+.dots.candy { background: linear-gradient(90deg, #ff9ec4 50%, #c9b6ff 50%); }
+.dots.cherry { background: linear-gradient(90deg, #ffc4d6 50%, #e8364f 50%); }
+
+/* Pink & red */
+[data-palette='cherry'] {
+  --pink: #ff9db0; --pink-d: #e8364f; --lav: #ffc4d6; --peach: #ffb3a7; --lemon: #ffe08a;
+  --bg: light-dark(#fff0f3, #2d1822); --bg-s: light-dark(rgb(240 70 95 / 0.17), rgb(255 130 150 / 0.09));
+  --page: light-dark(#fffdfc, #402433); --page-2: light-dark(#fff1f3, #361d2a);
+  --grid: light-dark(#fbe3e8, #4c2d3e); --track: light-dark(#fae0e6, #573447);
+  --mochi-bow: #e8364f; --mochi-ear: #ffb3c4;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes blink { 0%, 92%, 100% { transform: none; } 96% { transform: scaleY(0.08); } }
+@keyframes twitch { 0%, 88%, 94%, 100% { transform: none; } 91% { transform: rotate(3deg); } 97% { transform: rotate(-2deg); } }
+@keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes wiggle { 25% { transform: rotate(-13deg); } 60% { transform: rotate(11deg); } }
+@keyframes peek { 0%, 82%, 100% { transform: none; } 87% { transform: translateY(-5px) rotate(-7deg); } 92% { transform: translateY(-3px) rotate(7deg); } }
+@keyframes flicker { 50% { transform: scale(1.14, 1.2) rotate(3deg); } }
+@keyframes jump {
+  0%, 100% { transform: none; }
+  12% { transform: scale(1.12, 0.86); }
+  45% { transform: translateY(-24px) scale(0.95, 1.07); }
+  82% { transform: scale(1.07, 0.94); }
+}
+@keyframes hop { from { transform: scale(1.06, 0.95) rotate(-3deg); } to { transform: translateY(-22px) scale(0.97, 1.04) rotate(3deg); } }
+@keyframes drift {
+  from { transform: none; }
+  50% { transform: translate(26px, -56vh) rotate(16deg); }
+  to { transform: translate(-8px, calc(-100vh - 60px)) rotate(-12deg); }
+}
+@keyframes cheer {
+  from { opacity: 0; transform: translate(-50%, 320px); }
+  12% { opacity: 1; transform: translate(-50%, -24px); }
+  17%, 86% { opacity: 1; transform: translate(-50%, 0); }
+  to { opacity: 0; transform: translate(-50%, 320px); }
+}
+
+@media (max-width: 820px) {
+  .cheer { bottom: 150px; }
+}

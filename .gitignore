@@ -3,3 +3,11 @@ dist
 .claude
 .env*
 *.log
+
+# Your own stickers stay private: this repo and the website are public.
+/stickers/
+/*.gif
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp

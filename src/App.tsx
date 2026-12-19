@@ -1,6 +1,8 @@
 import { BookOpen, CalendarDays, ChartColumn, Flame, Puzzle, Settings as Cog, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Buddy } from './components/buddy/Buddy';
+import { Cheer } from './components/Cheer';
+import { Floaties } from './components/Floaties';
 import { Focus } from './components/Focus';
 import { Mochi } from './components/Mochi';
 import { Ring, Toasts } from './components/kit';
@@ -34,6 +36,7 @@ export function App() {
   const todayMin = data.tasks.filter((t) => t.status === 'done' && t.doneDate === today).reduce((a, t) => a + taskMinutes(t), 0);
   const goal = data.settings.dailyGoalMin;
   const theme = data.settings.theme;
+  const palette = data.settings.palette ?? 'candy';
 
   const go = (t: Tab) => {
     setTab(t);
@@ -43,7 +46,8 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    document.documentElement.dataset.palette = palette;
+  }, [theme, palette]);
 
   // When the week start day changes, jump to the week that holds today.
   useEffect(() => {
@@ -54,6 +58,7 @@ export function App() {
 
   return (
     <div className="app">
+      <Floaties />
       <header className="masthead">
         <button className="brand" onClick={() => go('today')}>
           <Mochi size={54} mood="wink" className="sticker" />
@@ -113,6 +118,7 @@ export function App() {
 
       <Focus />
       <Buddy />
+      <Cheer />
       <Toasts />
     </div>
   );

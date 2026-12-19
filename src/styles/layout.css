@@ -55,7 +55,7 @@
 
 @media (max-width: 820px) {
   .app { padding: 12px 12px 112px; }
-  .brand .mochi { width: 44px; height: 40px; }
+  .brand .mochi { --size: 44px !important; }
   .brand-text b { font-size: 1.25rem; }
   .brand-text small, .hide-sm { display: none; }
   .mast-chips { gap: 6px; }

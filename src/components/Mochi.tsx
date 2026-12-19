@@ -1,15 +1,70 @@
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
+import { hearts } from '../lib/fx';
+import { type Spot, stickerFor } from '../lib/stickers';
+import { showPicture } from '../store/pictures';
+import { useStore } from '../store/store';
+
 export type Mood = 'happy' | 'cheer' | 'sleep' | 'think' | 'wink';
 
-/** Mochi, the study cat. Drawn in SVG so it scales and follows the theme. */
-export function Mochi({ mood = 'happy', size = 80, className = '' }: { mood?: Mood; size?: number; className?: string }) {
+interface Props {
+  mood?: Mood;
+  size?: number;
+  className?: string;
+  /** Which of your own stickers to show here, if you added any. */
+  spot?: Spot;
+  /** Tapping makes it jump, with hearts. */
+  playful?: boolean;
+}
+
+/** Your own sticker for this spot, or Mochi the study cat. */
+export function Mochi({ mood = 'happy', size = 80, className = '', spot = 'face', playful }: Props) {
+  const id = useStore((s) => stickerFor(s.settings.stickers, spot));
+  const [jumps, setJumps] = useState(0);
+  const cat = <Cat mood={mood} size={size} />;
+  const play = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    hearts(r.left + r.width / 2, r.top + r.height / 3);
+    setJumps((n) => n + 1);
+  };
+  return (
+    <span
+      className={`mochi ${className}`}
+      style={{ '--size': `${size}px` } as CSSProperties}
+      onClick={playful ? (e) => play(e.currentTarget) : undefined}
+      aria-hidden="true"
+    >
+      <span key={jumps} className={`mochi-in ${jumps ? 'jump' : ''}`}>
+        {id ? <MySticker key={id} id={id}>{cat}</MySticker> : cat}
+      </span>
+    </span>
+  );
+}
+
+/** One of your own stickers. Shows `children` until it is on this device. */
+export function MySticker({ id, children }: { id: string; children?: ReactNode }) {
+  const img = useRef<HTMLImageElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => (img.current ? showPicture(img.current, id) : undefined), [id]);
+  return (
+    <>
+      {!loaded && children}
+      <img ref={img} className="my-sticker" hidden={!loaded} onLoad={() => setLoaded(true)} alt="" draggable={false} />
+    </>
+  );
+}
+
+/** Mochi, drawn in SVG so it scales and follows the theme. */
+function Cat({ mood, size }: { mood: Mood; size: number }) {
   const line = 'var(--mochi-line)';
   return (
-    <svg className={`mochi ${className} mood-${mood}`} width={size} height={size * 0.92} viewBox="0 0 120 110" aria-hidden="true">
+    <svg className="cat" width={size} height={size * 0.92} viewBox="0 0 120 110">
       {/* ears */}
+      <g className="cat-ears">
       <path d="M22 44 L26 8 Q28 4 32 7 L54 26 Z" fill="var(--mochi-fur)" stroke={line} strokeWidth="3.2" strokeLinejoin="round" />
       <path d="M98 44 L94 8 Q92 4 88 7 L66 26 Z" fill="var(--mochi-fur)" stroke={line} strokeWidth="3.2" strokeLinejoin="round" />
       <path d="M29 34 L31 15 L45 27 Z" fill="var(--mochi-ear)" />
       <path d="M91 34 L89 15 L75 27 Z" fill="var(--mochi-ear)" />
+      </g>
       {/* head */}
       <ellipse cx="60" cy="64" rx="47" ry="39" fill="var(--mochi-fur)" stroke={line} strokeWidth="3.2" />
       {/* bow */}
@@ -23,7 +78,7 @@ export function Mochi({ mood = 'happy', size = 80, className = '' }: { mood?: Mo
       <ellipse cx="89" cy="76" rx="8" ry="5" fill="var(--mochi-blush)" />
       {/* eyes */}
       {mood === 'happy' && (
-        <g fill={line}>
+        <g fill={line} className="cat-eyes">
           <ellipse cx="42" cy="63" rx="5" ry="6" />
           <ellipse cx="78" cy="63" rx="5" ry="6" />
           <circle cx="44" cy="60.5" r="1.8" fill="#fff" />
@@ -86,10 +141,10 @@ export function Mochi({ mood = 'happy', size = 80, className = '' }: { mood?: Mo
 }
 
 /** Mochi with a speech bubble. */
-export function MochiSays({ children, mood = 'happy', size = 72 }: { children: React.ReactNode; mood?: Mood; size?: number }) {
+export function MochiSays({ children, mood = 'happy', size = 72 }: { children: ReactNode; mood?: Mood; size?: number }) {
   return (
     <div className="mochi-says">
-      <Mochi mood={mood} size={size} />
+      <Mochi mood={mood} size={size} spot="hello" playful />
       <div className="bubble">{children}</div>
     </div>
   );

@@ -45,7 +45,7 @@ export function NotesPanel({ subject, topicFilter, setTopicFilter }: { subject: 
 
       {shown.length === 0 ? (
         <div className="empty">
-          <Mochi mood="think" size={96} />
+          <Mochi mood="think" size={96} spot="empty" playful />
           <h3>{notes.length ? 'No notes here yet' : 'Your notebook is empty'}</h3>
           <p className="muted">Write down key ideas, formulas, tricks and links — one note per idea works best.</p>
           <button className="ghost" onClick={() => setEditing('new')}><Plus size={16} /> Write the first one</button>

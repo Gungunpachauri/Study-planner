@@ -2,9 +2,21 @@ import { Bytes, deleteDoc, doc, type Firestore, getDocFromServer, setDoc } from 
 import { cleanUp, getPicture, putPicture, savedIds, setPictureFetcher, usedIds } from '../store/pictures';
 import { useCloud } from './status';
 
-/** Copies the pictures in notes to and from the cloud, each as its own document. */
+/** A cloud document holds at most 1 MB, so a big GIF is sent in pieces. */
+const PIECE = 700_000;
+const MAX_PIECES = 10;
+
+/** Copies pictures to and from the cloud, each as its own document (plus pieces for big ones). */
 export function syncPictures(db: Firestore, uid: string) {
   const ref = (id: string) => doc(db, 'users', uid, 'pictures', id);
+  const pieceRef = (id: string, n: number) => doc(db, 'users', uid, 'pictures', id, 'pieces', String(n));
+  const remove = async (id: string) => {
+    const size = (await getPicture(id))?.blob.size;
+    // Not on this device: the cloud knows how many pieces there are.
+    const pieces = size ? Math.ceil(size / PIECE) - 1 : Number((await getDocFromServer(ref(id))).data()?.pieces ?? 0);
+    for (let n = 1; n <= Math.min(pieces, MAX_PIECES); n++) await deleteDoc(pieceRef(id, n));
+    await deleteDoc(ref(id));
+  };
   const fetching = new Map<string, Promise<void>>();
   let stopped = false;
   let busy = false;
@@ -18,7 +30,12 @@ export function syncPictures(db: Firestore, uid: string) {
     for (const id of usedIds()) {
       const p = here.has(id) ? await getPicture(id) : undefined;
       if (stopped || !p || p.cloud === uid) continue;
-      await setDoc(ref(id), { data: Bytes.fromUint8Array(new Uint8Array(await p.blob.arrayBuffer())), type: p.blob.type, createdAt: p.createdAt });
+      const bytes = new Uint8Array(await p.blob.arrayBuffer());
+      const piece = (n: number) => Bytes.fromUint8Array(bytes.slice(n * PIECE, (n + 1) * PIECE));
+      const pieces = Math.ceil(bytes.length / PIECE) - 1;
+      for (let n = 1; n <= pieces; n++) await setDoc(pieceRef(id, n), { data: piece(n) });
+      // The first piece goes last: once another device can see it, the rest is there too.
+      await setDoc(ref(id), { data: piece(0), type: p.blob.type, createdAt: p.createdAt, ...(pieces > 0 && { pieces }) });
       await putPicture({ ...p, cloud: uid });
     }
   }
@@ -29,9 +46,14 @@ export function syncPictures(db: Firestore, uid: string) {
         const snap = await getDocFromServer(ref(id));
         const d = snap.data();
         if (!d) throw new Error('This picture is not in the cloud yet');
-        if (!/^image\/(webp|jpeg|png)$/.test(d.type)) throw new Error('Not a picture');
-        const bytes = (d.data as Bytes).toUint8Array();
-        await putPicture({ id, blob: new Blob([new Uint8Array(bytes)], { type: d.type }), createdAt: d.createdAt, cloud: uid });
+        if (!/^image\/(webp|jpeg|png|gif)$/.test(d.type)) throw new Error('Not a picture');
+        const parts = [new Uint8Array((d.data as Bytes).toUint8Array())];
+        for (let n = 1; n <= Math.min(d.pieces ?? 0, MAX_PIECES); n++) {
+          const more = (await getDocFromServer(pieceRef(id, n))).data();
+          if (!more) throw new Error('Part of this picture is missing');
+          parts.push(new Uint8Array((more.data as Bytes).toUint8Array()));
+        }
+        await putPicture({ id, blob: new Blob(parts, { type: d.type }), createdAt: d.createdAt, cloud: uid });
       })().finally(() => fetching.delete(id));
       fetching.set(id, job);
     }
@@ -54,7 +76,7 @@ export function syncPictures(db: Firestore, uid: string) {
         if (stopped) return;
         if (!here.has(id)) await get(id).catch(() => left++);
       }
-      await cleanUp((id) => deleteDoc(ref(id)));
+      await cleanUp(remove);
     } catch (e) {
       console.warn('Pictures are not synced yet', e);
       left++;

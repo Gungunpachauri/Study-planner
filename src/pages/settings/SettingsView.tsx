@@ -6,6 +6,7 @@ import { addDays, fmtDay, todayStr } from '../../logic/dates';
 import { cleanUp, deleteAllPictures, exportPictures, importPictures, usedIds } from '../../store/pictures';
 import { exportData, useStore } from '../../store/store';
 import { toast } from '../../store/toast';
+import { StickersCard } from './StickersCard';
 import { SyncCard } from './SyncCard';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -143,6 +144,8 @@ export function SettingsView() {
           </div>
         </Box>
       </div>
+
+      <StickersCard />
 
       <SyncCard />
 

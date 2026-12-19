@@ -1,4 +1,6 @@
 import { isPictureId, picturesIn, shrinkPicture } from '../lib/pictures';
+import { prepareSticker } from '../lib/stickers';
+import type { Data } from '../logic/types';
 import { useStore } from './store';
 
 /**
@@ -55,15 +57,21 @@ export const putPicture = async (p: Picture) => {
 };
 const toTrash = (id: string, since: number) => db('trash', 'readwrite', (s) => s.put({ id, since }));
 
-/** All pictures used in notes now. */
-export const usedIds = () => new Set(useStore.getState().notes.flatMap((n) => picturesIn(n.doc)));
+/** Every picture in use: in notes, and as stickers. */
+const idsIn = (d: Pick<Data, 'notes' | 'settings'>) =>
+  new Set([...d.notes.flatMap((n) => picturesIn(n.doc)), ...Object.values(d.settings.stickers ?? {}).filter(isPictureId)]);
+export const usedIds = () => idsIn(useStore.getState());
 
 /** Shrinks and saves a new picture. Returns its id. */
-export async function addPicture(file: Blob): Promise<string> {
-  const blob = await shrinkPicture(file);
+export const addPicture = async (file: Blob) => save(await shrinkPicture(file));
+
+/** Saves a new sticker; GIFs keep moving. Returns its id. */
+export const addSticker = async (file: Blob) => save(await prepareSticker(file));
+
+async function save(blob: Blob): Promise<string> {
   const id = crypto.randomUUID();
   await putPicture({ id, blob, createdAt: Date.now() });
-  await toTrash(id, Date.now()); // taken out again once a saved note uses it
+  await toTrash(id, Date.now()); // taken out again once something uses it
   return id;
 }
 
@@ -107,7 +115,7 @@ export function showPicture(img: HTMLImageElement, id: string): () => void {
   };
 }
 
-/** Deletes pictures no note has used for a week. `removeFromCloud` deletes the synced copy. */
+/** Deletes pictures nothing has used for a week. `removeFromCloud` deletes the synced copy. */
 export async function cleanUp(removeFromCloud?: (id: string) => Promise<void>) {
   const used = usedIds();
   for (const { id, since } of (await db('trash', 'readonly', (s) => s.getAll())) as Trash[]) {
@@ -128,12 +136,12 @@ export async function deleteAllPictures() {
   for (const id of new Set([...(await savedIds()), ...usedIds()])) await toTrash(id, 0);
 }
 
-/** Notices pictures that leave a note, on this device or through sync. */
+/** Notices pictures that are no longer used, on this device or through sync. */
 export function watchPictures() {
   useStore.subscribe((s, prev) => {
-    if (s.notes === prev.notes) return;
+    if (s.notes === prev.notes && s.settings.stickers === prev.settings.stickers) return;
     const now = usedIds();
-    new Set(prev.notes.flatMap((n) => picturesIn(n.doc))).forEach((id) => {
+    idsIn(prev).forEach((id) => {
       if (!now.has(id)) {
         // "Delete all" marks them first; keep that earlier time.
         db<Trash | undefined>('trash', 'readonly', (t) => t.get(id))
@@ -155,7 +163,7 @@ const toDataUrl = (blob: Blob) =>
     r.readAsDataURL(blob);
   });
 
-/** The pictures used in notes, as text for a backup file. `missing` are not on this device. */
+/** The pictures in use, as text for a backup file. `missing` are not on this device. */
 export async function exportPictures(): Promise<{ pictures: Record<string, string>; missing: number }> {
   const pictures: Record<string, string> = {};
   let missing = 0;
@@ -169,7 +177,7 @@ export async function exportPictures(): Promise<{ pictures: Record<string, strin
 
 export async function importPictures(pictures: unknown) {
   for (const [id, data] of Object.entries((pictures ?? {}) as Record<string, unknown>)) {
-    if (!isPictureId(id) || typeof data !== 'string' || !/^data:image\/(webp|jpeg|png);base64,/.test(data)) continue;
+    if (!isPictureId(id) || typeof data !== 'string' || !/^data:image\/(webp|jpeg|png|gif);base64,/.test(data)) continue;
     await putPicture({ id, blob: await (await fetch(data)).blob(), createdAt: Date.now() });
   }
 }

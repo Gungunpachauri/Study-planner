@@ -79,3 +79,24 @@ export function chime() {
     /* sound is optional */
   }
 }
+
+/** A few hearts floating up from a point. */
+export function hearts(x: number, y: number) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 9; i++) {
+    const el = document.createElement('i');
+    el.className = 'heart-bit';
+    el.textContent = '♥︎';
+    el.style.cssText = `left:${x}px;top:${y}px;font-size:${14 + Math.random() * 14}px;color:${COLORS[i % 2]}`;
+    document.body.appendChild(el);
+    const dx = (Math.random() - 0.5) * 150;
+    const up = 60 + Math.random() * 90;
+    el.animate(
+      [
+        { transform: 'translate(-50%, -50%) scale(0.3)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% - ${up}px)) rotate(${dx / 4}deg)`, opacity: 0 },
+      ],
+      { duration: 800 + Math.random() * 600, easing: 'cubic-bezier(.2,.7,.4,1)' },
+    ).onfinish = () => el.remove();
+  }
+}

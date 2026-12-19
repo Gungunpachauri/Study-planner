@@ -68,7 +68,7 @@ export function TopicRecap({ topicId, onClose }: { topicId: string; onClose: () 
 
       {notes.length === 0 ? (
         <div className="recap-empty">
-          <Mochi mood="think" size={70} />
+          <Mochi mood="think" size={70} spot="empty" />
           <p className="muted">No notes for this topic yet. Write the key ideas below so you can recap them in a minute later.</p>
         </div>
       ) : (
