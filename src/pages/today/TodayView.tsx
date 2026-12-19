@@ -1,13 +1,15 @@
-import { ArrowRight, CalendarHeart, Check, Flame, FolderClock, NotebookPen, Play, RotateCcw, Sparkles, Sprout, Target } from 'lucide-react';
+import { ArrowRight, CalendarHeart, Check, Flame, FolderClock, NotebookPen, Pencil, Play, RotateCcw, Sparkles, Sprout, Target } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { MochiSays } from '../../components/Mochi';
 import { TopicRecap } from '../../components/notes/TopicRecap';
 import { SubjectIcon } from '../../components/icons';
-import { Empty, Ring } from '../../components/kit';
+import { Empty, Ring, Sheet } from '../../components/kit';
 import { FinishSheet } from '../../components/tasks/FinishSheet';
 import { Steps } from '../../components/tasks/Steps';
 import { QuickAdd } from '../../components/tasks/QuickAdd';
+import { TaskEditor } from '../../components/tasks/TaskEditor';
 import { TaskItem } from '../../components/tasks/TaskItem';
+import { TaskMenu } from '../../components/tasks/TaskMenu';
 import { addDays, fmtDay, fmtMin, greeting, todayStr } from '../../logic/dates';
 import { streak, taskMinutes } from '../../logic/insights';
 import type { Tab } from '../../logic/types';
@@ -31,6 +33,7 @@ export function TodayView({ go, showWeekOf }: { go: (t: Tab) => void; showWeekOf
   const startFocus = useStore((s) => s.startFocus);
   const today = todayStr();
   const [finishing, setFinishing] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
   const [showDone, setShowDone] = useState(false);
   const [recap, setRecap] = useState<string | null>(null);
   const quote = useMemo(() => QUOTES[new Date().getDate() % QUOTES.length], []);
@@ -59,6 +62,7 @@ export function TodayView({ go, showWeekOf }: { go: (t: Tab) => void; showWeekOf
   const { days } = streak(tasks, today, settings.startDate);
   const next = todo[0];
   const nextSubject = subjects.find((s) => s.id === next?.subjectId);
+  const editTask = tasks.find((t) => t.id === editing);
   const finishTask = tasks.find((t) => t.id === finishing);
   const total = todo.length + done.filter((t) => t.date === today).length;
   const hour = new Date().getHours();
@@ -99,7 +103,12 @@ export function TodayView({ go, showWeekOf }: { go: (t: Tab) => void; showWeekOf
 
         {next && (
           <section className="up-next" style={{ ['--c' as string]: nextSubject?.color }}>
-            <div className="up-next-label"><Sparkles size={14} strokeWidth={2.6} /> {focus?.taskId === next.id ? 'In focus now' : 'Up next'}</div>
+            <div className="up-next-head">
+              <div className="up-next-label"><Sparkles size={14} strokeWidth={2.6} /> {focus?.taskId === next.id ? 'In focus now' : 'Up next'}</div>
+              <span className="grow" />
+              <button className="sm" onClick={() => setEditing(next.id)}><Pencil size={14} strokeWidth={2.5} /> Edit</button>
+              <TaskMenu task={next} onEdit={() => setEditing(next.id)} />
+            </div>
             <div className="up-next-title">{next.title}</div>
             <div className="up-next-meta">
               <SubjectIcon subject={nextSubject} size={24} /> {nextSubject?.name} · {fmtMin(next.estimateMin)}
@@ -206,6 +215,11 @@ export function TodayView({ go, showWeekOf }: { go: (t: Tab) => void; showWeekOf
       </aside>
 
       {recap && <TopicRecap topicId={recap} onClose={() => setRecap(null)} />}
+      {editTask && (
+        <Sheet title="Edit task" onClose={() => setEditing(null)}>
+          <TaskEditor key={editTask.id} task={editTask} onDone={() => setEditing(null)} />
+        </Sheet>
+      )}
       {finishTask && <FinishSheet task={finishTask} onClose={() => setFinishing(null)} />}
     </div>
   );

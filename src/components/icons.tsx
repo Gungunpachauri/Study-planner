@@ -2,12 +2,16 @@ import {
   BookOpen,
   Bot,
   Brain,
+  Briefcase,
   Calculator,
   ChartColumn,
   Code,
   Cog,
+  Dumbbell,
   FlaskConical,
   Globe,
+  Heart,
+  House,
   Languages,
   Leaf,
   type LucideIcon,
@@ -18,8 +22,11 @@ import {
   Rocket,
   RotateCcw,
   Server,
+  ShoppingBag,
   Sparkles,
   Star,
+  Users,
+  Utensils,
 } from 'lucide-react';
 import type { Kind, Subject } from '../logic/types';
 
@@ -42,6 +49,13 @@ export const SUBJECT_ICONS: Record<string, LucideIcon> = {
   rocket: Rocket,
   star: Star,
   sparkles: Sparkles,
+  dumbbell: Dumbbell,
+  heart: Heart,
+  home: House,
+  food: Utensils,
+  bag: ShoppingBag,
+  work: Briefcase,
+  people: Users,
 };
 
 /** A subject's icon on a round candy sticker. */

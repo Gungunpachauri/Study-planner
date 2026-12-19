@@ -50,6 +50,7 @@ Your data is always stored in this browser (localStorage), and in your Firebase 
 - **Mochi**: the button in the corner opens a chat with your study buddy (needs the AI). It explains things, writes short notes, makes quizzes and flashcards, and plans tasks. It only adds something when you tap the button under it.
 - **Subtopics**: paste a heading with a list under it into Tell Mochi and you get one task with subtopics to tick off.
 - **Today**: a greeting, an **Up next** card with a one-click focus timer, **Tell Mochi** (write your plan in plain words, check the list, add it), quick add for one task, tasks waiting from earlier days, your daily goal ring, tomorrow's tasks.
+- **Categories**: every task form has **+ New category**, for things like Fitness or Home. Tasks without one go to General.
 - **Week**: goals for each subject with progress rings, seven days in a column (drag tasks between days), and a **Someday** list for tasks without a day.
 - **Subjects**: pastel subject cards and ready-made roadmaps (DSA, Gen AI, Machine Learning, System Design). Open a subject to see two tabs:
   - **Topics**: mark them done, rate your confidence (1 to 5 hearts), add tasks.

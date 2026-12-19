@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { iconFor } from '../logic/categories';
 import { addDays, fromStr, todayStr } from '../logic/dates';
 import { clampMin, type Draft } from '../logic/plan';
 import { STARTERS } from '../logic/starter';
@@ -27,6 +28,10 @@ export type NewProblem = Pick<Problem, 'subjectId' | 'title'> & Partial<Omit<Pro
 
 interface Actions {
   addSubject(name: string, color?: string, icon?: string): string;
+  /** The id of the subject with this name, made if it is new. */
+  subjectNamed(name: string): string;
+  /** This subject, or "General" when there is none. */
+  subjectOrGeneral(id: string | null): string;
   updateSubject(id: string, patch: Partial<Subject>): void;
   deleteSubject(id: string): void;
 
@@ -109,11 +114,18 @@ export const useStore = create<Store>()(
           id,
           name,
           color: color ?? COLORS[used % COLORS.length],
-          icon: icon ?? ICON_ORDER[used % ICON_ORDER.length],
+          icon: icon ?? iconFor(name) ?? ICON_ORDER[used % ICON_ORDER.length],
           createdAt: Date.now(),
         };
         set((s) => ({ subjects: [...s.subjects, subject] }));
         return id;
+      },
+      subjectNamed(name) {
+        const clean = name.trim();
+        return get().subjects.find((s) => s.name.toLowerCase() === clean.toLowerCase())?.id ?? get().addSubject(clean);
+      },
+      subjectOrGeneral(id) {
+        return get().subjects.some((s) => s.id === id) ? id! : get().subjectNamed('General');
       },
       updateSubject(id, patch) {
         set((s) => ({ subjects: s.subjects.map((x) => (x.id === id ? { ...x, ...patch } : x)) }));
@@ -169,8 +181,7 @@ export const useStore = create<Store>()(
       },
       addDrafts(drafts) {
         return drafts.map((d) => {
-          const known = get().subjects.find((s) => s.id === d.subjectId) ?? get().subjects.find((s) => s.name.toLowerCase() === 'general');
-          const subjectId = known?.id ?? get().addSubject('General', undefined, 'star');
+          const subjectId = get().subjectOrGeneral(d.subjectId);
           const topicId = get().topics.some((t) => t.id === d.topicId) ? d.topicId : null;
           return get().addTask({ ...d, title: d.title.trim(), subjectId, topicId, estimateMin: clampMin(d.estimateMin) });
         });

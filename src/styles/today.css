@@ -23,6 +23,8 @@
 }
 .up-next::after { content: ''; position: absolute; inset: 8px; border: 2px dashed rgb(61 44 62 / 0.28); border-radius: 19px; pointer-events: none; }
 .up-next > * { position: relative; z-index: 1; }
+.up-next-head { display: flex; align-items: center; gap: 6px; }
+.up-next > .up-next-head { z-index: 3; } /* its menu opens over the rest */
 .up-next-label {
   display: inline-flex; align-items: center; gap: 6px; background: var(--page); color: var(--ink); border: 2px solid var(--line);
   border-radius: 999px; padding: 2px 11px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
@@ -33,6 +35,8 @@
 .up-next .sicon { background: var(--page); color: var(--ink); }
 .up-next .primary { background: var(--line); color: #fff; border-color: var(--line); }
 .up-next button:not(.primary) { background: rgb(255 255 255 / 0.7); color: var(--on); }
+.up-next .menu button:not(.primary) { background: none; color: var(--ink); }
+.up-next .menu button:not(.primary):hover { background: var(--page-2); }
 
 .quick { background: var(--page); border: 2px solid var(--line); border-radius: 18px; box-shadow: var(--sh); padding: 2px 8px; }
 .quick-row { display: flex; align-items: center; gap: 8px; }

@@ -1,16 +1,15 @@
-import { Check, ListChecks, NotebookPen, Play, RotateCcw } from 'lucide-react';
+import { Check, ListChecks, NotebookPen, Play } from 'lucide-react';
 import { useState } from 'react';
-import { addDays, fmtDay, fmtMin, todayStr } from '../../logic/dates';
+import { fmtDay, fmtMin } from '../../logic/dates';
 import type { Task } from '../../logic/types';
 import { useStore } from '../../store/store';
-import { toast } from '../../store/toast';
-import { Menu } from '../Menu';
 import { TopicRecap } from '../notes/TopicRecap';
 import { KindTag, SubjectIcon } from '../icons';
 import { Sheet } from '../kit';
 import { FinishSheet } from './FinishSheet';
 import { Steps, stepsDone } from './Steps';
 import { TaskEditor } from './TaskEditor';
+import { TaskMenu } from './TaskMenu';
 
 export function TaskItem({ task, compact, showDate, draggable }: { task: Task; compact?: boolean; showDate?: boolean; draggable?: boolean }) {
   const subject = useStore((s) => s.subjects.find((x) => x.id === task.subjectId));
@@ -22,14 +21,8 @@ export function TaskItem({ task, compact, showDate, draggable }: { task: Task; c
   const [open, setOpen] = useState(false);
   const noteCount = useStore((s) => (task.topicId ? s.notes.filter((n) => n.topicId === task.topicId).length : 0));
   const done = task.status === 'done';
-  const today = todayStr();
   const color = subject?.color ?? 'var(--pink)';
   const st = useStore.getState();
-
-  const remove = () => {
-    const t = st.deleteTask(task.id);
-    if (t) toast({ text: 'Task deleted', action: { label: 'Undo', run: () => useStore.getState().restoreTask(t) } });
-  };
 
   return (
     <div
@@ -89,25 +82,7 @@ export function TaskItem({ task, compact, showDate, draggable }: { task: Task; c
             <Play size={14} fill="currentColor" />
           </button>
         )}
-        <Menu>
-          {(close) => (
-            <>
-              <button onClick={() => { setEditing(true); close(); }}>Edit</button>
-              {!done && task.date !== today && <button onClick={() => { st.moveTask(task.id, today); close(); }}>Do it today</button>}
-              {!done && (
-                <button onClick={() => { st.moveTask(task.id, addDays(task.date && task.date >= today ? task.date : today, 1)); close(); }}>
-                  Push to next day
-                </button>
-              )}
-              {!done && task.date && <button onClick={() => { st.moveTask(task.id, null); close(); }}>Move to Someday</button>}
-              <button onClick={() => { st.scheduleRevisions(task.id); toast({ icon: RotateCcw, text: 'Revisions added for 1, 3, 7 and 21 days from now' }); close(); }}>
-                Plan revisions
-              </button>
-              <hr />
-              <button className="danger" onClick={remove}>Delete</button>
-            </>
-          )}
-        </Menu>
+        <TaskMenu task={task} onEdit={() => setEditing(true)} />
       </div>
       {recap && topic && <TopicRecap topicId={topic.id} onClose={() => setRecap(false)} />}
       {finishing && <FinishSheet task={task} onClose={() => setFinishing(false)} />}

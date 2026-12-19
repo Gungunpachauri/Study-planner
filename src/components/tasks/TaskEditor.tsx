@@ -3,17 +3,17 @@ import { toSteps } from '../../logic/plan';
 import { addDays, fmtMin, todayStr } from '../../logic/dates';
 import { type Kind, KINDS, type Task } from '../../logic/types';
 import { useStore } from '../../store/store';
-import { KIND_ICON, SubjectIcon } from '../icons';
+import { KIND_ICON } from '../icons';
 import { Seg } from '../kit';
+import { SubjectPicker } from './SubjectPicker';
 
 const DURATIONS = [15, 25, 45, 60, 90];
 
 /** Full add / edit form. */
 export function TaskEditor({ task, defaults, onDone }: { task?: Task; defaults?: Partial<Task>; onDone: () => void }) {
-  const subjects = useStore((s) => s.subjects);
   const topics = useStore((s) => s.topics);
   const init = { ...defaults, ...task };
-  const [subjectId, setSubjectId] = useState(init.subjectId ?? subjects[0]?.id ?? '');
+  const [subjectId, setSubjectId] = useState<string | null>(init.subjectId ?? null);
   const [topicId, setTopicId] = useState(init.topicId ?? '');
   const [title, setTitle] = useState(init.title ?? '');
   const [kind, setKind] = useState<Kind>(init.kind ?? 'learn');
@@ -24,13 +24,12 @@ export function TaskEditor({ task, defaults, onDone }: { task?: Task; defaults?:
   const myTopics = topics.filter((t) => t.subjectId === subjectId);
   const today = todayStr();
 
-  if (!subjects.length) return <p className="muted">Add a subject first, on the Subjects page.</p>;
-
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const topic = myTopics.find((t) => t.id === topicId);
+    const st = useStore.getState();
     const fields = {
-      subjectId,
+      subjectId: st.subjectOrGeneral(subjectId),
       topicId: topic ? topic.id : null,
       title: title.trim() || topic?.name || 'Study session',
       kind,
@@ -39,7 +38,6 @@ export function TaskEditor({ task, defaults, onDone }: { task?: Task; defaults?:
       steps: toSteps(steps.split('\n')).map((s) => ({ ...s, done: !!init.steps?.some((x) => x.done && x.text === s.text) })),
       notes,
     };
-    const st = useStore.getState();
     if (task) {
       st.updateTask(task.id, fields);
       if ((date || null) !== task.date) st.moveTask(task.id, date || null);
@@ -51,22 +49,12 @@ export function TaskEditor({ task, defaults, onDone }: { task?: Task; defaults?:
 
   return (
     <form className="form" onSubmit={submit}>
-      <input className="big-input" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What will you study?" />
+      <input className="big-input" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What will you do?" />
 
       <div className="field">
-        <span className="label">Subject</span>
+        <span className="label">Subject or category</span>
         <div className="pills">
-          {subjects.map((s) => (
-            <button
-              type="button"
-              key={s.id}
-              className={`pill ${s.id === subjectId ? 'on' : ''}`}
-              style={{ ['--c' as string]: s.color }}
-              onClick={() => { setSubjectId(s.id); setTopicId(''); }}
-            >
-              <SubjectIcon subject={s} size={20} /> {s.name}
-            </button>
-          ))}
+          <SubjectPicker value={subjectId} onChange={(id) => { setSubjectId(id); setTopicId(''); }} />
         </div>
       </div>
 

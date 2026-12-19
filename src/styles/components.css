@@ -52,6 +52,9 @@
 .pill.sm { padding: 3px 9px; font-size: 0.78rem; box-shadow: 1.5px 1.5px 0 var(--line); }
 .pill .sicon { margin-left: -6px; }
 .pill.redo.on { background: var(--lav); }
+.new-pill { border-style: dashed; box-shadow: none; }
+.new-category { display: inline-flex; align-items: center; gap: 6px; }
+.new-category input { width: 150px; padding: 4px 12px; border-radius: 999px; font-size: 0.86rem; }
 .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--page-2); border: 2px solid var(--line); border-radius: 16px; }
 .seg button { border: none; box-shadow: none; background: transparent; border-radius: 11px; padding: 6px 12px; font-size: 0.86rem; color: var(--ink-2); }
 .seg button:hover { transform: none; box-shadow: none; color: var(--ink); }

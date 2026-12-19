@@ -7,6 +7,9 @@ import { clampMin, type Draft, parsePlan } from '../../logic/plan';
 import { useStore } from '../../store/store';
 import { toast } from '../../store/toast';
 
+/** The choice that makes a new category. */
+const NEW = 'new';
+
 /** Write your day in plain words; check the list Mochi makes; add it. */
 export function TellMochi() {
   const subjects = useStore((s) => s.subjects);
@@ -94,9 +97,22 @@ export function TellMochi() {
                 <button className="ghost round sm" onClick={() => remove(i)} aria-label={`Remove ${d.title}`}><X size={16} /></button>
               </div>
               <div className="tell-fields">
-                <select value={d.subjectId ?? ''} onChange={(e) => edit(i, { subjectId: e.target.value || null, topicId: null })} aria-label="Subject">
-                  <option value="">General</option>
+                <select
+                  value={d.subjectId ?? subjects.find((s) => s.name === 'General')?.id ?? ''}
+                  onChange={(e) => {
+                    let id: string | null = e.target.value || null;
+                    if (id === NEW) {
+                      const name = prompt('Name of the new category, e.g. Fitness')?.trim();
+                      if (!name) return;
+                      id = useStore.getState().subjectNamed(name);
+                    }
+                    edit(i, { subjectId: id, topicId: null });
+                  }}
+                  aria-label="Subject or category"
+                >
+                  {!subjects.some((s) => s.name === 'General') && <option value="">General</option>}
                   {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  <option value={NEW}>+ New category…</option>
                 </select>
                 {topics.some((t) => t.subjectId === d.subjectId) && (
                   <select value={d.topicId ?? ''} onChange={(e) => edit(i, { topicId: e.target.value || null })} aria-label="Topic">

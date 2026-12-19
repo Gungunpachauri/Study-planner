@@ -30,7 +30,7 @@ function NoteCard({ m, note }: { m: Message; note: NoteDraft }) {
 
   const save = () => {
     const st = useStore.getState();
-    const id = subjects.some((s) => s.id === subjectId) ? subjectId : st.addSubject('General', undefined, 'star');
+    const id = st.subjectOrGeneral(subjectId);
     st.addNote({ subjectId: id, topicId: topicId || null, title: note.title, body: htmlToText(note.html), doc: note.html });
     useBuddy.getState().update(m.id, { note: { ...note, saved: true } });
     toast({ icon: NotebookPen, text: `Saved to ${topics.find((t) => t.id === topicId)?.name ?? 'General'} notes` });
