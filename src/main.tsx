@@ -6,10 +6,12 @@ import { App } from './App';
 import './cloud/status';
 import { Safe } from './components/Safe';
 import { keepAppOffline } from './lib/load';
+import { watchPictures } from './store/pictures';
 import { followOtherTabs } from './store/tabs';
 import './styles/index.css';
 
 followOtherTabs();
+watchPictures();
 // Ask the browser not to clear the planner when the disk gets full.
 navigator.storage?.persist?.().catch(() => {});
 

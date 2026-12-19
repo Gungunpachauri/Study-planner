@@ -3,6 +3,7 @@ import { type ReactNode, useRef } from 'react';
 import { useCloud } from '../../cloud/status';
 import { Seg } from '../../components/kit';
 import { addDays, fmtDay, todayStr } from '../../logic/dates';
+import { cleanUp, deleteAllPictures, exportPictures, importPictures, usedIds } from '../../store/pictures';
 import { exportData, useStore } from '../../store/store';
 import { toast } from '../../store/toast';
 import { SyncCard } from './SyncCard';
@@ -35,14 +36,25 @@ export function SettingsView() {
   const tomorrow = addDays(todayStr(), 1);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const backup = () => {
-    const blob = new Blob([JSON.stringify(exportData(), null, 2)], { type: 'application/json' });
+  const backup = async () => {
+    const { pictures, missing } = await exportPictures().catch(() => ({ pictures: {}, missing: usedIds().size }));
+    const blob = new Blob([JSON.stringify({ ...exportData(), pictures }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `study-manager-backup-${todayStr()}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
-    toast({ icon: Download, text: 'Backup downloaded' });
+    toast(
+      missing
+        ? { icon: TriangleAlert, text: `Backup downloaded, without ${missing} picture${missing === 1 ? '' : 's'} not on this device yet` }
+        : { icon: Download, text: 'Backup downloaded' },
+    );
+  };
+
+  const deleteAll = async () => {
+    await deleteAllPictures().catch((e) => console.warn('Could not delete the pictures', e));
+    resetAll();
+    if (!synced) cleanUp().catch(() => {});
   };
 
   const restore = async (file: File) => {
@@ -50,6 +62,7 @@ export function SettingsView() {
       const data = JSON.parse(await file.text());
       if (!Array.isArray(data.subjects) || !Array.isArray(data.tasks)) throw new Error('not a backup');
       if (confirm('Replace everything in the app with this backup?' + (synced ? ' Your synced devices change too.' : ''))) {
+        await importPictures(data.pictures);
         importData(data);
         toast({ icon: CircleCheck, text: 'Backup restored' });
       }
@@ -143,7 +156,7 @@ export function SettingsView() {
           <button onClick={() => fileRef.current?.click()}><Upload size={16} /> Restore</button>
           <button
             className="danger-btn"
-            onClick={() => confirm(`Delete everything? This cannot be undone.${everywhere}`) && confirm('Really sure? Download a backup first if unsure.') && resetAll()}
+            onClick={() => confirm(`Delete everything? This cannot be undone.${everywhere}`) && confirm('Really sure? Download a backup first if unsure.') && deleteAll()}
           >
             Delete all
           </button>

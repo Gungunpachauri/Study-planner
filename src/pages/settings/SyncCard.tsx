@@ -13,7 +13,7 @@ const ERRORS: Record<string, string> = {
 };
 
 export function SyncCard() {
-  const { ready, user, status, error } = useCloud();
+  const { ready, user, status, error, pictures } = useCloud();
   const [signInError, setSignInError] = useState('');
   const code = signInError || error;
 
@@ -37,7 +37,7 @@ export function SyncCard() {
             ? 'Not set up yet. See “Cloud sync” in the README.'
             : !user
               ? 'Sign in with the same Google account on each device to share one planner.'
-              : `${user.email} · ${status === 'synced' ? 'Everything is synced' : status === 'error' ? 'Sync stopped' : 'Syncing…'}`}
+              : `${user.email} · ${status === 'synced' ? (pictures ? `Synced, ${pictures} picture${pictures === 1 ? '' : 's'} still waiting` : 'Everything is synced') : status === 'error' ? 'Sync stopped' : 'Syncing…'}`}
         </p>
         {code && (
           <p className="sync-error"><TriangleAlert size={15} /> {ERRORS[code] ?? `Something went wrong (${code}). Reload to try again.`}</p>

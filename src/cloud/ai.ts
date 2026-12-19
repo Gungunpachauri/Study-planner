@@ -1,6 +1,7 @@
 import { type Content, getAI, getGenerativeModel, GoogleAIBackend, Schema } from 'firebase/ai';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import { htmlToText } from '../lib/html';
+import { hidePictures, showPictures } from '../lib/pictures';
 import { cleanReply, type Message, type Reply } from '../logic/buddy';
 import { todayStr } from '../logic/dates';
 import { cleanDrafts, type Draft, type PlanContext } from '../logic/plan';
@@ -143,14 +144,15 @@ export const NOTE_HELP = {
 
 /** Rewrites the note that is open in the editor. Returns HTML. */
 export async function helpNote(job: keyof typeof NOTE_HELP, note: { title: string; html: string; subject: string; topic: string }): Promise<string> {
+  const { html: text0, pictures } = hidePictures(note.html);
   const result = await model(
     `You help a student write study notes. Write in the language of the note.\n${NOTE_RULES}`,
     Schema.object({ properties: { html: text() } }),
     0.3,
-  ).generateContent(`${NOTE_HELP[job]}\n\nSubject: ${note.subject}\nTopic: ${note.topic}\nTitle: ${note.title}\nNote:\n${note.html.slice(0, 20000)}`);
+  ).generateContent(`${NOTE_HELP[job]}${pictures.length ? '\nMarkers like [[picture 1]] stand for pictures. Keep each one once, on its own line, where it fits.' : ''}\n\nSubject: ${note.subject}\nTopic: ${note.topic}\nTitle: ${note.title}\nNote:\n${text0.slice(0, 20000)}`);
   const { html } = JSON.parse(result.response.text());
   if (typeof html !== 'string' || !htmlToText(html)) throw new Error('empty note');
-  return html;
+  return showPictures(html, pictures);
 }
 
 /** Why the AI could not answer, in plain words. */

@@ -7,9 +7,11 @@ interface CloudStatus {
   user: { email: string } | null;
   status: 'off' | 'syncing' | 'synced' | 'error';
   error: string;
+  /** Pictures still waiting to be sent or fetched. */
+  pictures: number;
 }
 
-export const useCloud = create<CloudStatus>()(() => ({ ready: false, user: null, status: 'off', error: '' }));
+export const useCloud = create<CloudStatus>()(() => ({ ready: false, user: null, status: 'off', error: '', pictures: 0 }));
 
 /** Firebase is big, so it loads separately and only when sync is set up. */
 export const cloud = cloudConfigured ? import('./sync') : null;

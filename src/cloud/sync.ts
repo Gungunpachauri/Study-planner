@@ -4,6 +4,7 @@ import type { Data } from '../logic/types';
 import { useStore } from '../store/store';
 import { app } from './firebase';
 import { canon, merge, type Base, type Item, type RemoteItem } from './merge';
+import { syncPictures } from './pictures';
 import { useCloud } from './status';
 
 const COLS = ['subjects', 'topics', 'tasks', 'goals', 'problems', 'notes', 'settings'] as const;
@@ -44,6 +45,7 @@ function startSync(uid: string): () => void {
   const setStatus = (status: 'syncing' | 'synced' | 'error', error = '') => {
     if (!stopped) useCloud.setState({ status, error });
   };
+  const pictures = syncPictures(db, uid);
   let stopped = false;
   let sending = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -89,10 +91,14 @@ function startSync(uid: string): () => void {
 
     if (!ops.length) {
       setStatus('synced');
+      pictures.run();
       return;
     }
     sending = true;
     setStatus('syncing');
+    // A picture that fails is tried again later; it must not hold back the notes.
+    if (ops.some((o) => o.col === 'notes')) await pictures.send().catch((e) => console.warn('Picture not sent yet', e));
+    if (stopped) return;
     try {
       for (let i = 0; i < ops.length; i += BATCH) {
         const part = ops.slice(i, i + BATCH);
@@ -151,6 +157,7 @@ function startSync(uid: string): () => void {
 
   return () => {
     stopped = true;
+    pictures.stop();
     clearTimeout(timer);
     offs.forEach((off) => off());
     offStore();

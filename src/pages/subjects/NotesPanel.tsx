@@ -2,6 +2,8 @@ import { Pin, Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Mochi } from '../../components/Mochi';
 import { NoteEditor } from '../../components/notes/NoteEditor';
+import { PictureById } from '../../components/notes/NoteView';
+import { picturesIn } from '../../lib/pictures';
 import type { Note, Subject } from '../../logic/types';
 import { useStore } from '../../store/store';
 
@@ -57,7 +59,8 @@ export function NotesPanel({ subject, topicFilter, setTopicFilter }: { subject: 
                 {n.pinned && <span className="note-pin"><Pin size={15} strokeWidth={2.6} /></span>}
                 <span className="note-topic">{topic ? topic.name : 'General'}</span>
                 <strong className="note-title">{n.title || 'Untitled'}</strong>
-                <span className="note-body">{n.body}</span>
+                {picturesIn(n.doc)[0] && <PictureById id={picturesIn(n.doc)[0]} className="note-thumb" />}
+                <span className="note-body">{n.body.replace(/\[picture\]\n?/g, '')}</span>
                 <small className="note-date">{new Date(n.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</small>
               </button>
             );

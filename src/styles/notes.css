@@ -85,6 +85,19 @@
 .rich.view input { pointer-events: none; }
 .rich p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: rgb(61 44 62 / 0.5); }
 
+/* ---------- pictures in notes ---------- */
+.rich img { display: block; max-width: 100%; height: auto; margin: 4px 0 10px; border: 2px solid var(--line); border-radius: 12px; background: #fff; }
+.rich img[data-size='small'] { width: 200px; }
+.rich img[data-size='medium'] { width: 400px; }
+.rich img.ProseMirror-selectednode { outline: 3px solid var(--pink-d); outline-offset: 2px; }
+.rich.view img { cursor: zoom-in; }
+img.missing { min-height: 90px; min-width: 180px; padding: 12px; border: 2px dashed rgb(61 44 62 / 0.4) !important; background: rgb(255 255 255 / 0.5); font-size: 0.82rem; cursor: default !important; }
+.picture-tools { flex-basis: 100%; }
+.toolbar .picture-tools button:not([title]) { width: auto; padding: 0 10px; font-size: 0.82rem; }
+.picture-big { display: block; max-width: 100%; max-height: 76vh; margin: 0 auto; border-radius: 12px; background: #fff; }
+.sheet:has(> .picture-big) { width: min(1200px, 100%); }
+.note-thumb { width: 100%; max-height: 110px; object-fit: cover; object-position: top; border: 1.5px solid var(--on); border-radius: 8px; background: #fff; }
+
 /* "Test my memory": highlights are covered until tapped. */
 .recap-hint { margin: -6px 0 14px; font-weight: 700; font-size: 0.9rem; }
 .recall mark { cursor: pointer; }
@@ -97,4 +110,5 @@
   .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .tools { flex-shrink: 0; }
   .toolbar button { width: 34px; height: 34px; }
+  .picture-tools { flex-basis: auto; }
 }

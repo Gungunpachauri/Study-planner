@@ -55,6 +55,7 @@ Your data is always stored in this browser (localStorage), and in your Firebase 
 - **Subjects**: pastel subject cards and ready-made roadmaps (DSA, Gen AI, Machine Learning, System Design). Open a subject to see two tabs:
   - **Topics**: mark them done, rate your confidence (1 to 5 hearts), add tasks.
   - **Notes**: sticky notes with highlighters, checklists, code and more, each with a topic you choose (or General). Filter by topic, search, pin, and pick a colour.
+  - **Pictures**: paste a screenshot, drag one in, or use the picture button. Each is made smaller and kept in this browser's database; when you are signed in it also syncs. Backups include them.
   - **Recap**: every topic has a Recap button that shows all its notes in one readable list, with a quick box to add a note. **Test my memory** covers the highlighted parts until you tap them. You can also open it from the notebook button on a task, the Recap button on the Up next card, and inside the focus timer.
 - **Problems**: a DSA problem log with difficulty, solved / with hint / stuck, the pattern it uses, and a redo flag ("+ Today" turns a redo into a task). Shows stats and the patterns you've practised.
 - **Review**: your week-in-review card, tips on what to improve, study time per day, subject breakdown, weak topics, and a study heatmap. The week gets a grade stamp.

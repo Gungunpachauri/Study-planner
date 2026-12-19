@@ -17,6 +17,7 @@ export function htmlToText(html: string): string {
     const el = node as Element;
     const tag = el.tagName;
     if (tag === 'BR') return '\n';
+    if (tag === 'IMG') return '[picture]\n';
     if (/^(LABEL|SCRIPT|STYLE|TITLE)$/.test(tag)) return ''; // a checklist's checkbox, or nothing to read
     const inner = [...el.childNodes].map(read).join('');
     if (tag === 'LI') return `• ${inner.trim()}\n`;

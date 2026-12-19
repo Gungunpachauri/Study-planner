@@ -2,6 +2,7 @@ import { type Extensions, generateHTML, generateJSON } from '@tiptap/core';
 import Highlight from '@tiptap/extension-highlight';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import StarterKit from '@tiptap/starter-kit';
+import { Picture } from './picture';
 
 /** Everything a note can contain. Anything else in a note's HTML is dropped. */
 export const noteExtensions: Extensions = [
@@ -9,6 +10,7 @@ export const noteExtensions: Extensions = [
   Highlight.configure({ multicolor: true }),
   TaskList,
   TaskItem.configure({ nested: true }),
+  Picture,
 ];
 
 /** Rebuilds HTML from the allowed parts only, so synced, imported or AI-written notes are safe to show. */
