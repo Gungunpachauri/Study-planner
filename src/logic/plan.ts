@@ -66,6 +66,12 @@ function takeMinutes(text: string): { min: number | null; rest: string } {
 
 export const clampMin = (n: number) => Math.min(480, Math.max(5, Math.round(n) || 30));
 
+/** How long a focus session on a task should be: its planned minutes, less what is already logged. */
+export function focusLength(task: { estimateMin: number; focusMin: number } | undefined, usual: number): number {
+  const left = task ? Math.round(task.estimateMin - task.focusMin) : 0;
+  return left > 0 ? left : usual;
+}
+
 /** Lower-case words without plural endings, with spaces around, so whole words can be matched. */
 function norm(s: string): string {
   const words = s

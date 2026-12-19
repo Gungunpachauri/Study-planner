@@ -12,6 +12,7 @@ import { TaskItem } from '../../components/tasks/TaskItem';
 import { TaskMenu } from '../../components/tasks/TaskMenu';
 import { addDays, fmtDay, fmtMin, greeting, todayStr } from '../../logic/dates';
 import { streak, taskMinutes } from '../../logic/insights';
+import { focusLength } from '../../logic/plan';
 import type { Tab } from '../../logic/types';
 import { useBuddyName, useStore } from '../../store/store';
 import { TellMochi } from './TellMochi';
@@ -122,7 +123,7 @@ export function TodayView({ go, showWeekOf }: { go: (t: Tab) => void; showWeekOf
                 </button>
               ) : (
                 <button className="primary lg" onClick={() => startFocus(next.id)}>
-                  <Play size={18} fill="currentColor" /> Start focus · {settings.focusMin} min
+                  <Play size={18} fill="currentColor" /> Start focus · {fmtMin(focusLength(next, settings.focusMin))}
                 </button>
               )}
               <button className="lg" onClick={() => setFinishing(next.id)}>

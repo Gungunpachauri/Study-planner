@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { iconFor } from '../logic/categories';
 import { addDays, fromStr, todayStr } from '../logic/dates';
-import { clampMin, type Draft } from '../logic/plan';
+import { clampMin, type Draft, focusLength } from '../logic/plan';
 import { STARTERS } from '../logic/starter';
 import {
   COLORS,
@@ -70,6 +70,7 @@ interface Actions {
   /** Clears tasks, problems, goals and progress; counting starts tomorrow and weeks begin on tomorrow's weekday. */
   freshStart(): void;
 
+  /** Without a length, uses the task's planned minutes (or the one in Settings when there is no task). */
   startFocus(taskId: string | null, mode?: FocusState['mode'], lengthMin?: number): void;
   pauseFocus(): void;
   resumeFocus(): void;
@@ -328,7 +329,7 @@ export const useStore = create<Store>()(
           focus: {
             taskId,
             mode,
-            lengthMin: lengthMin ?? (mode === 'focus' ? s.focusMin : s.breakMin),
+            lengthMin: lengthMin ?? (mode === 'focus' ? focusLength(get().tasks.find((t) => t.id === taskId), s.focusMin) : s.breakMin),
             startedAt: Date.now(),
             pausedAt: null,
             pausedMs: 0,

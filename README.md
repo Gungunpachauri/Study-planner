@@ -64,7 +64,7 @@ Your data is always stored in this browser (localStorage), and in your Firebase 
 
 **Fresh start:** Settings → "Start fresh from tomorrow" removes all tasks, problems, week goals and topic ratings. Subjects, topics and notes stay. Your streak and stats count from tomorrow, and weeks begin on tomorrow's weekday.
 
-**Focus timer:** press ▶ on any task, or "Start focus" on the Up next card. It's a Pomodoro-style timer: pause, +5 min, take a break, or minimize it to a small pill while you use the app. Time you focus is logged on the task, and it survives a page reload.
+**Focus timer:** press ▶ on any task, or "Start focus" on the Up next card. It's a Pomodoro-style timer that runs for the task's own minutes (less what you already did): pause, +5 min, take a break, or minimize it to a small pill while you use the app. Time you focus is logged on the task, and it survives a page reload.
 
 **Install on your phone:** open the GitHub Pages address on your phone and choose "Add to Home screen". It works offline.
 

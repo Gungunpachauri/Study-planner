@@ -94,7 +94,7 @@ export function SettingsView() {
         </Box>
 
         <Box icon={<Timer size={18} strokeWidth={2.5} />} color="var(--mint)" title="Focus timer">
-          <Line label="Focus">
+          <Line label="Focus, when a task has no time left">
             <Seg value={settings.focusMin} onChange={(v) => updateSettings({ focusMin: v })} options={[25, 45, 60].map((m) => ({ value: m, label: `${m} min` }))} />
           </Line>
           <Line label="Break">
