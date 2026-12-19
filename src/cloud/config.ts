@@ -4,10 +4,10 @@
  * While apiKey is empty, sync is off and the app works on this device only.
  */
 export const firebaseConfig = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  appId: '',
+  apiKey: 'AIzaSyD6Sx-OR2iJaafz8oAANXNrRfQ2tnTxepc',
+  authDomain: 'study-planner-21be5.firebaseapp.com',
+  projectId: 'study-planner-21be5',
+  appId: '1:523246895737:web:14698ef497a211a7c28aa8',
 };
 
 /**
