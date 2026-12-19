@@ -8,6 +8,7 @@ import { SubjectIcon } from './icons';
 import { Empty, Ring } from './kit';
 import { MochiSays } from './Mochi';
 import { FinishSheet, QuickAdd, TaskItem } from './tasks';
+import { TellMochi } from './TellMochi';
 import { TopicRecap } from './TopicRecap';
 
 const QUOTES = [
@@ -73,7 +74,7 @@ export function TodayView({ go, showWeekOf }: { go: (t: Tab) => void; showWeekOf
             </h1>
             <p className="sub">
               {total === 0
-                ? 'Nothing planned yet — add a task or two below.'
+                ? 'Nothing planned yet — tell Mochi what you want to do.'
                 : todo.length === 0
                   ? 'You finished everything you planned today. So proud of you!'
                   : `${todo.length} task${todo.length === 1 ? '' : 's'} to go · about ${fmtMin(left)} of study left.`}
@@ -122,7 +123,9 @@ export function TodayView({ go, showWeekOf }: { go: (t: Tab) => void; showWeekOf
           </section>
         )}
 
-        <QuickAdd date={today} placeholder="Add a task for today…" />
+        <TellMochi />
+
+        <QuickAdd date={today} placeholder="Or add one task…" />
 
         {waiting.length > 0 && (
           <section className="waiting">
@@ -146,7 +149,7 @@ export function TodayView({ go, showWeekOf }: { go: (t: Tab) => void; showWeekOf
 
         {total === 0 && waiting.length === 0 && (
           <Empty icon={CalendarHeart} title="A blank page">
-            <p className="muted">Type a task above, or plan your whole week at once.</p>
+            <p className="muted">Tell Mochi your plan above, or plan your whole week at once.</p>
             <button className="ghost" onClick={() => go('week')}>Plan my week <ArrowRight size={16} /></button>
           </Empty>
         )}

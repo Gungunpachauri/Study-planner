@@ -13,7 +13,7 @@ Then open the address it prints (usually http://localhost:5173).
 
 - `npm run build` checks types and builds into `dist/`
 - `npm run typecheck` only checks types
-- `npm test` checks the sync merging
+- `npm test` checks the sync merging and the plain-text reader
 
 ## Cloud sync (free)
 
@@ -27,6 +27,16 @@ Sync uses Firebase's free Spark plan: Google sign-in plus Firestore. Without it 
 
 Then press **Settings → Sign in with Google** on every device. Devices merge item by item, and edits made offline are sent the next time the app is open online.
 
+### Free AI for "Tell Mochi" (optional)
+
+"Tell Mochi" on the Today page turns plain text into tasks. A built-in reader does this on your device. For vague requests ("3 hours for my interview"), connect Gemini through Firebase AI Logic, which has a free tier on the Spark plan:
+
+1. Firebase console → **AI Services → AI Logic → Get started**, and choose the **Gemini Developer API**.
+2. Create a **reCAPTCHA Enterprise** website key for `<your-username>.github.io`, register it under **Security → App Check** for the web app, and put it in `recaptchaKey` in `src/cloud/config.ts`.
+3. To use the AI on localhost, add the debug token printed in the browser console under **App Check → Apps → Manage debug tokens**.
+
+With the AI on, your message and your subject and topic names are sent to Google when you press **Make my list**. If the AI can't answer, the built-in reader takes over.
+
 ## Hosting (free)
 
 In the GitHub repo, set **Settings → Pages → Source** to **GitHub Actions**. Every push to `main` then tests, builds and publishes the app.
@@ -37,7 +47,7 @@ Your data is always stored in this browser (localStorage), and in your Firebase 
 
 ## Pages
 
-- **Today**: a greeting, an **Up next** card with a one-click focus timer, quick add (type a task, pick a subject and a length, press Enter), tasks waiting from earlier days, your daily goal ring, tomorrow's tasks.
+- **Today**: a greeting, an **Up next** card with a one-click focus timer, **Tell Mochi** (write your plan in plain words, check the list, add it), quick add for one task, tasks waiting from earlier days, your daily goal ring, tomorrow's tasks.
 - **Week**: goals for each subject with progress rings, seven days in a column (drag tasks between days), and a **Someday** list for tasks without a day.
 - **Subjects**: pastel subject cards and ready-made roadmaps (DSA, Gen AI, Machine Learning, System Design). Open a subject to see two tabs:
   - **Topics**: mark them done, rate your confidence (1 to 5 hearts), add tasks.

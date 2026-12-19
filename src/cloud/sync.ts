@@ -1,9 +1,8 @@
-import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import { collection, doc, initializeFirestore, onSnapshot, writeBatch } from 'firebase/firestore';
 import type { Data } from '../logic/types';
 import { useStore } from '../store/store';
-import { firebaseConfig } from './config';
+import { app } from './firebase';
 import { canon, merge, type Base, type Item, type RemoteItem } from './merge';
 import { useCloud } from './status';
 
@@ -13,7 +12,6 @@ const BASE_KEY = 'study-manager-sync';
 /** Firestore allows 500 changes per batch. */
 const BATCH = 400;
 
-const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = initializeFirestore(app, { ignoreUndefinedProperties: true });
 
