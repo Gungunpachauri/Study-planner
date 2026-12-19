@@ -4,7 +4,7 @@ import { aiConfigured } from '../../cloud/config';
 import { noteHtml } from '../../lib/html';
 import { type Note, NOTE_COLORS } from '../../logic/types';
 import { useBuddy } from '../../store/buddy';
-import { useStore } from '../../store/store';
+import { useBuddyName, useStore } from '../../store/store';
 import { toast } from '../../store/toast';
 import { SubjectIcon } from '../icons';
 import { Hearts, Sheet } from '../kit';
@@ -14,6 +14,7 @@ import { NoteView } from './NoteView';
 
 /** All notes for one topic, easy to read top to bottom, with a quick way to add one. */
 export function TopicRecap({ topicId, onClose }: { topicId: string; onClose: () => void }) {
+  const buddy = useBuddyName();
   const topic = useStore((s) => s.topics.find((t) => t.id === topicId));
   const subject = useStore((s) => s.subjects.find((x) => x.id === topic?.subjectId));
   const allNotes = useStore((s) => s.notes);
@@ -60,7 +61,7 @@ export function TopicRecap({ topicId, onClose }: { topicId: string; onClose: () 
         )}
         {aiConfigured && (
           <button className="pill sm" onClick={() => { useBuddy.getState().show(topicId); onClose(); }}>
-            <MessageCircleHeart size={14} strokeWidth={2.4} /> Ask Mochi
+            <MessageCircleHeart size={14} strokeWidth={2.4} /> Ask {buddy}
           </button>
         )}
       </div>

@@ -12,6 +12,7 @@ import { toast } from '../../store/toast';
 export function StickersCard() {
   const stickers = useStore((s) => s.settings.stickers) ?? {};
   const palette = useStore((s) => s.settings.palette) ?? 'candy';
+  const name = useStore((s) => s.settings.buddyName) ?? '';
   const { updateSettings } = useStore.getState();
   const input = useRef<HTMLInputElement>(null);
   /** The spot being filled; null = the empty ones, in order. */
@@ -85,6 +86,11 @@ export function StickersCard() {
           );
         })}
       </div>
+
+      <label className="set-line buddy-name">
+        <span className="label">Study buddy’s name</span>
+        <input value={name} maxLength={24} placeholder="Mochi" onChange={(e) => updateSettings({ buddyName: e.target.value })} />
+      </label>
 
       <div className="set-line">
         <span className="label">Colours</span>

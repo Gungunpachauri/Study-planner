@@ -20,7 +20,6 @@ interface Props {
 export function Mochi({ mood = 'happy', size = 80, className = '', spot = 'face', playful }: Props) {
   const id = useStore((s) => stickerFor(s.settings.stickers, spot));
   const [jumps, setJumps] = useState(0);
-  const cat = <Cat mood={mood} size={size} />;
   const play = (el: HTMLElement) => {
     const r = el.getBoundingClientRect();
     hearts(r.left + r.width / 2, r.top + r.height / 3);
@@ -34,13 +33,13 @@ export function Mochi({ mood = 'happy', size = 80, className = '', spot = 'face'
       aria-hidden="true"
     >
       <span key={jumps} className={`mochi-in ${jumps ? 'jump' : ''}`}>
-        {id ? <MySticker key={id} id={id}>{cat}</MySticker> : cat}
+        {id ? <MySticker key={id} id={id} /> : <Cat mood={mood} size={size} />}
       </span>
     </span>
   );
 }
 
-/** One of your own stickers. Shows `children` until it is on this device. */
+/** One of your own stickers. Shows `children`, if any, until it is on this device. */
 export function MySticker({ id, children }: { id: string; children?: ReactNode }) {
   const img = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);

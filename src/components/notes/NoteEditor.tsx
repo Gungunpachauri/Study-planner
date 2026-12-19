@@ -5,7 +5,7 @@ import { aiConfigured } from '../../cloud/config';
 import { htmlToText, noteHtml } from '../../lib/html';
 import { loadOrRefresh } from '../../lib/load';
 import { type Note, NOTE_COLORS, type Subject } from '../../logic/types';
-import { useStore } from '../../store/store';
+import { useBuddyName, useStore } from '../../store/store';
 import { toast } from '../../store/toast';
 import { Sheet } from '../kit';
 import { Safe } from '../Safe';
@@ -33,6 +33,7 @@ export function NoteEditor({ subject, note, defaultTopic, onClose }: { subject: 
   const [busy, setBusy] = useState('');
   const [problem, setProblem] = useState('');
   const editor = useRef<Editor | null>(null);
+  const buddy = useBuddyName();
   const st = useStore.getState();
   const body = htmlToText(html);
 
@@ -67,13 +68,13 @@ export function NoteEditor({ subject, note, defaultTopic, onClose }: { subject: 
         const next = await ai.helpNote(job, { title, html: e.getHTML(), subject: subject.name, topic: topics.find((t) => t.id === topicId)?.name ?? 'General' });
         if (!e.isDestroyed) {
           e.commands.setContent(next, { emitUpdate: true });
-          toast({ icon: Undo2, text: 'Mochi changed your note', action: { label: 'Undo', run: () => !e.isDestroyed && e.commands.undo() } }, 8000);
+          toast({ icon: Undo2, text: `${buddy} changed your note`, action: { label: 'Undo', run: () => !e.isDestroyed && e.commands.undo() } }, 8000);
         }
       } catch (err) {
         setProblem(ai.aiError(err));
       }
     } catch {
-      setProblem('Mochi could not load. Check your internet and try again.');
+      setProblem('The AI could not load. Check your internet and try again.');
     }
     if (!e.isDestroyed) e.setEditable(true);
     setBusy('');
@@ -98,7 +99,7 @@ export function NoteEditor({ subject, note, defaultTopic, onClose }: { subject: 
       </div>
       {aiConfigured && (
         <div className="field">
-          <span className="label">Ask Mochi to…</span>
+          <span className="label">Ask {buddy} to…</span>
           <div className="pills">
             {HELP.map((h) => (
               <button key={h.job} type="button" className="pill sm" disabled={!!busy || !(body || (h.empty && (title.trim() || topicId)))} onClick={() => help(h)}>

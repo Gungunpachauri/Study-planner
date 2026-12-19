@@ -124,11 +124,13 @@ export interface Settings {
   /** Progress (streak, stats) counts from this day; '' = from the beginning. */
   startDate: string;
   /**
-   * Your own stickers, as picture ids. These two stay out of DEFAULT_SETTINGS: a device
+   * Your own stickers, as picture ids. These three stay out of DEFAULT_SETTINGS: a device
    * that only just got this version must not look as if it had chosen "none".
    */
   stickers?: Stickers;
   palette?: 'candy' | 'cherry';
+  /** What you call the study buddy; Mochi when empty. */
+  buddyName?: string;
 }
 
 /** The running focus timer. Timestamp-based: never counts ticks. */

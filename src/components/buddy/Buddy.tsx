@@ -2,7 +2,7 @@ import { RotateCcw, SendHorizontal, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { aiConfigured } from '../../cloud/config';
 import { useBuddy } from '../../store/buddy';
-import { useStore } from '../../store/store';
+import { useBuddyName, useStore } from '../../store/store';
 import { Mochi } from '../Mochi';
 import { Attachments } from './Attachments';
 
@@ -12,11 +12,12 @@ const TOPIC = ['Make a short note', 'Explain it simply', 'Quiz me', 'Make flashc
 /** Mochi, the study buddy: a button in the corner that opens a chat. */
 export function Buddy() {
   const open = useBuddy((s) => s.open);
+  const buddy = useBuddyName();
   if (!aiConfigured) return null;
   return open ? (
     <Chat />
   ) : (
-    <button className="buddy-button" onClick={() => useBuddy.getState().show()} aria-label="Chat with Mochi">
+    <button className="buddy-button" onClick={() => useBuddy.getState().show()} aria-label={`Chat with ${buddy}`}>
       <Mochi size={46} mood="happy" />
     </button>
   );
@@ -27,6 +28,7 @@ function Chat() {
   const subjects = useStore((s) => s.subjects);
   const topics = useStore((s) => s.topics);
   const name = useStore((s) => s.settings.name);
+  const buddy = useBuddyName();
   const [text, setText] = useState('');
   const chat = useRef<HTMLDivElement>(null);
   const topic = topics.find((t) => t.id === topicId);
@@ -45,11 +47,11 @@ function Chat() {
   };
 
   return (
-    <section className="buddy" role="dialog" aria-label="Chat with Mochi" onKeyDown={(e) => e.key === 'Escape' && hide()}>
+    <section className="buddy" role="dialog" aria-label={`Chat with ${buddy}`} onKeyDown={(e) => e.key === 'Escape' && hide()}>
       <header className="buddy-head">
         <Mochi size={44} mood={busy ? 'think' : 'happy'} className="sticker" />
         <div className="grow">
-          <b>Mochi</b>
+          <b>{buddy}</b>
           <select value={topic?.id ?? ''} onChange={(e) => setTopic(e.target.value || null)} aria-label="What we are talking about">
             <option value="">Talking about anything</option>
             {subjects.map((s) => (
@@ -75,7 +77,7 @@ function Chat() {
             <Attachments m={m} />
           </div>
         ))}
-        {busy && <div className="msg mochi"><p className="thinking">Mochi is thinking…</p></div>}
+        {busy && <div className="msg mochi"><p className="thinking">{buddy} is thinking…</p></div>}
       </div>
 
       <div className="buddy-chips">
@@ -95,12 +97,12 @@ function Chat() {
               go(text);
             }
           }}
-          placeholder="Ask Mochi anything…"
-          aria-label="Message to Mochi"
+          placeholder={`Ask ${buddy} anything…`}
+          aria-label={`Message to ${buddy}`}
         />
         <button className="primary round" type="submit" disabled={busy || !text.trim()} aria-label="Send"><SendHorizontal size={18} /></button>
       </form>
-      <small className="buddy-foot">Mochi is an AI and can be wrong. Your messages, tasks and the chosen topic’s notes go to Google.</small>
+      <small className="buddy-foot">{buddy} is an AI and can be wrong. Your messages, tasks and the chosen topic’s notes go to Google.</small>
     </section>
   );
 }

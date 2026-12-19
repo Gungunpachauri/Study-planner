@@ -392,6 +392,10 @@ export const useStore = create<Store>()(
   ),
 );
 
+/** The study buddy's name: your own, or Mochi. */
+export const buddyName = (s: Pick<Data, 'settings'>) => s.settings.buddyName?.trim() || 'Mochi';
+export const useBuddyName = () => useStore(buddyName);
+
 function pickData(s: Data): Data {
   return {
     version: VERSION,

@@ -20,7 +20,7 @@ createRoot(document.getElementById('root')!).render(
     <Safe
       fallback={
         <div className="crash">
-          <h1>Oops, Mochi tripped over something</h1>
+          <h1>Oops, something went wrong</h1>
           <p>Your planner is safe. Reload to carry on.</p>
           <button className="primary lg" onClick={() => location.reload()}>Reload</button>
         </div>

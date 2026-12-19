@@ -77,7 +77,7 @@ function startSync(uid: string): () => void {
         if (col === 'settings') {
           const { id: _id, ...settings } = m.items[0] ?? { id: 'main' };
           // Cleared first, so a choice that is gone from the cloud does not come back from here.
-          patch.settings = { ...data.settings, stickers: undefined, palette: undefined, ...settings };
+          patch.settings = { ...data.settings, stickers: undefined, palette: undefined, buddyName: undefined, ...settings };
         } else {
           // Problems and notes are listed newest first.
           patch[col] =

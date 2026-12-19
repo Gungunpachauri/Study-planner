@@ -4,7 +4,7 @@ import { aiConfigured } from '../../cloud/config';
 import { Mochi } from '../../components/Mochi';
 import { fmtMin, todayStr } from '../../logic/dates';
 import { clampMin, type Draft, parsePlan } from '../../logic/plan';
-import { useStore } from '../../store/store';
+import { useBuddyName, useStore } from '../../store/store';
 import { toast } from '../../store/toast';
 
 /** The choice that makes a new category. */
@@ -12,6 +12,7 @@ const NEW = 'new';
 
 /** Write your day in plain words; check the list Mochi makes; add it. */
 export function TellMochi() {
+  const buddy = useBuddyName();
   const subjects = useStore((s) => s.subjects);
   const topics = useStore((s) => s.topics);
   const [text, setText] = useState('');
@@ -65,7 +66,7 @@ export function TellMochi() {
       <div className="tell-head">
         <Mochi mood={busy ? 'think' : drafts ? 'cheer' : 'happy'} size={52} className="sticker" />
         <div>
-          <h3>Tell Mochi your plan</h3>
+          <h3>Tell {buddy} your plan</h3>
           <p className="muted">Write it like a message, or paste a topic with its subtopics.</p>
         </div>
       </div>

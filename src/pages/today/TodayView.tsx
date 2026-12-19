@@ -13,7 +13,7 @@ import { TaskMenu } from '../../components/tasks/TaskMenu';
 import { addDays, fmtDay, fmtMin, greeting, todayStr } from '../../logic/dates';
 import { streak, taskMinutes } from '../../logic/insights';
 import type { Tab } from '../../logic/types';
-import { useStore } from '../../store/store';
+import { useBuddyName, useStore } from '../../store/store';
 import { TellMochi } from './TellMochi';
 
 const QUOTES = [
@@ -29,6 +29,7 @@ const QUOTES = [
 
 export function TodayView({ go, showWeekOf }: { go: (t: Tab) => void; showWeekOf: (date: string) => void }) {
   const { tasks, subjects, problems, settings, focus } = useStore();
+  const buddy = useBuddyName();
   const moveTask = useStore((s) => s.moveTask);
   const startFocus = useStore((s) => s.startFocus);
   const today = todayStr();
@@ -41,7 +42,7 @@ export function TodayView({ go, showWeekOf }: { go: (t: Tab) => void; showWeekOf
   if (!subjects.length) {
     return (
       <div className="welcome">
-        <MochiSays mood="cheer" size={130}>Hi! I’m Mochi. I’ll study with you!</MochiSays>
+        <MochiSays mood="cheer" size={130}>Hi! I’m {buddy}. I’ll study with you!</MochiSays>
         <h1>Let’s set up your planner</h1>
         <p>Add the subjects you’re preparing for — like DSA and Gen AI — then plan your days and watch your progress grow.</p>
         <button className="primary lg" onClick={() => go('subjects')}>
@@ -81,7 +82,7 @@ export function TodayView({ go, showWeekOf }: { go: (t: Tab) => void; showWeekOf
             </h1>
             <p className="sub">
               {total === 0
-                ? 'Nothing planned yet — tell Mochi what you want to do.'
+                ? `Nothing planned yet — tell ${buddy} what you want to do.`
                 : todo.length === 0
                   ? 'You finished everything you planned today. So proud of you!'
                   : `${todo.length} task${todo.length === 1 ? '' : 's'} to go · about ${fmtMin(left)} of study left.`}
@@ -162,7 +163,7 @@ export function TodayView({ go, showWeekOf }: { go: (t: Tab) => void; showWeekOf
 
         {total === 0 && waiting.length === 0 && (
           <Empty icon={CalendarHeart} title="A blank page">
-            <p className="muted">Tell Mochi your plan above, or plan your whole week at once.</p>
+            <p className="muted">Tell {buddy} your plan above, or plan your whole week at once.</p>
             <button className="ghost" onClick={() => go('week')}>Plan my week <ArrowRight size={16} /></button>
           </Empty>
         )}

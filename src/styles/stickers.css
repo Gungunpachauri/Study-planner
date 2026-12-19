@@ -56,6 +56,7 @@
 .spot-pick:has(.my-sticker:not([hidden])) { border-style: solid; box-shadow: 2px 2px 0 var(--line); }
 .spot-pick .my-sticker { min-width: 0; min-height: 0; }
 .spot-remove { position: absolute; top: -8px; right: -8px; width: 30px; height: 30px; padding: 0; border-radius: 50%; }
+.buddy-name input { max-width: 260px; }
 .dots { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); }
 .dots.candy { background: linear-gradient(90deg, #ff9ec4 50%, #c9b6ff 50%); }
 .dots.cherry { background: linear-gradient(90deg, #ffc4d6 50%, #e8364f 50%); }

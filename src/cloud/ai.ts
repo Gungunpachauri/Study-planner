@@ -6,7 +6,7 @@ import { cleanReply, type Message, type Reply } from '../logic/buddy';
 import { todayStr } from '../logic/dates';
 import { cleanDrafts, type Draft, type PlanContext } from '../logic/plan';
 import { CONFIDENCE } from '../logic/types';
-import { useStore } from '../store/store';
+import { buddyName, useStore } from '../store/store';
 import { recaptchaKey } from './config';
 import { app } from './firebase';
 
@@ -82,7 +82,7 @@ export async function askAI(message: string): Promise<Draft[]> {
   return cleanDrafts(JSON.parse(result.response.text()), ctx);
 }
 
-const BUDDY = `You are Mochi, a small white cat who is the student's study buddy inside their planner app.
+const BUDDY = `You are the student's cute, friendly study buddy inside their planner app.
 - Warm, playful and honest. Short messages, like a friend texting. At most one emoji.
 - Match the language of the student's latest message, in everything you write. An English message gets plain English only, with no Hindi words. Use Hinglish only when that message is in Hinglish, and Hindi only when it is in Hindi.
 - Teach step by step with small examples. If they are wrong, say so kindly and explain. If you are not sure, say that.
@@ -117,6 +117,7 @@ export async function chat(messages: Message[], topicId: string | null): Promise
   const notes = topic ? s.notes.filter((n) => n.topicId === topic.id).map((n) => `${n.title}\n${n.body}`).join('\n---\n').slice(0, 8000) : '';
   const about = [
     planner(ctx),
+    `Your name is ${buddyName(s)}.`,
     s.settings.name && `The student's name is ${s.settings.name}.`,
     `Today's tasks: ${tasks.join(' | ') || 'none yet'}`,
     topic && `The chat is about the topic "${topic.name}" in ${s.subjects.find((x) => x.id === topic.subjectId)?.name}. Their notes on it:\n${notes || '(none yet)'}`,
