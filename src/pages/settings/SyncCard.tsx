@@ -1,7 +1,7 @@
 import { Cloud, LogOut, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { cloudConfigured } from '../cloud/config';
-import { cloud, useCloud } from '../cloud/status';
+import { cloudConfigured } from '../../cloud/config';
+import { cloud, useCloud } from '../../cloud/status';
 
 const ERRORS: Record<string, string> = {
   'permission-denied': 'The cloud refused access. Check that the Firestore rules are published, then reload.',

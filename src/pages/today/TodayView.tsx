@@ -1,15 +1,17 @@
 import { ArrowRight, CalendarHeart, Check, Flame, FolderClock, NotebookPen, Play, RotateCcw, Sparkles, Sprout, Target } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { Tab } from '../App';
-import { addDays, fmtDay, fmtMin, greeting, todayStr } from '../logic/dates';
-import { streak, taskMinutes } from '../logic/insights';
-import { useStore } from '../store/store';
-import { SubjectIcon } from './icons';
-import { Empty, Ring } from './kit';
-import { MochiSays } from './Mochi';
-import { FinishSheet, QuickAdd, TaskItem } from './tasks';
+import { MochiSays } from '../../components/Mochi';
+import { TopicRecap } from '../../components/TopicRecap';
+import { SubjectIcon } from '../../components/icons';
+import { Empty, Ring } from '../../components/kit';
+import { FinishSheet } from '../../components/tasks/FinishSheet';
+import { QuickAdd } from '../../components/tasks/QuickAdd';
+import { TaskItem } from '../../components/tasks/TaskItem';
+import { addDays, fmtDay, fmtMin, greeting, todayStr } from '../../logic/dates';
+import { streak, taskMinutes } from '../../logic/insights';
+import type { Tab } from '../../logic/types';
+import { useStore } from '../../store/store';
 import { TellMochi } from './TellMochi';
-import { TopicRecap } from './TopicRecap';
 
 const QUOTES = [
   'Small steps every day add up to big results.',

@@ -1,19 +1,18 @@
 import { BookOpen, CalendarDays, ChartColumn, Flame, Puzzle, Settings as Cog, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Focus } from './components/Focus';
+import { Mochi } from './components/Mochi';
+import { Ring, Toasts } from './components/kit';
 import { setWeekStartDay, todayStr, weekStartOf } from './logic/dates';
 import { streak, taskMinutes } from './logic/insights';
+import type { Tab } from './logic/types';
+import { ProblemsView } from './pages/problems/ProblemsView';
+import { ReviewView } from './pages/review/ReviewView';
+import { SettingsView } from './pages/settings/SettingsView';
+import { SubjectsView } from './pages/subjects/SubjectsView';
+import { TodayView } from './pages/today/TodayView';
+import { WeekView } from './pages/week/WeekView';
 import { useStore } from './store/store';
-import { Focus } from './ui/Focus';
-import { Ring, Toasts } from './ui/kit';
-import { Mochi } from './ui/Mochi';
-import { ProblemsView } from './ui/ProblemsView';
-import { ReviewView } from './ui/ReviewView';
-import { SettingsView } from './ui/SettingsView';
-import { SubjectsView } from './ui/SubjectsView';
-import { TodayView } from './ui/TodayView';
-import { WeekView } from './ui/WeekView';
-
-export type Tab = 'today' | 'week' | 'subjects' | 'problems' | 'review' | 'settings';
 
 const NAV: { id: Tab; label: string; icon: typeof Sun; c: string }[] = [
   { id: 'today', label: 'Today', icon: Sun, c: 'var(--pink)' },

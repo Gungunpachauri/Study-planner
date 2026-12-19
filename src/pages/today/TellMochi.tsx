@@ -1,11 +1,11 @@
 import { ListChecks, Sparkles, WandSparkles, X } from 'lucide-react';
 import { useState } from 'react';
-import { aiConfigured } from '../cloud/config';
-import { fmtMin, todayStr } from '../logic/dates';
-import { clampMin, parsePlan, type Draft } from '../logic/plan';
-import { useStore } from '../store/store';
-import { toast } from '../store/toast';
-import { Mochi } from './Mochi';
+import { aiConfigured } from '../../cloud/config';
+import { Mochi } from '../../components/Mochi';
+import { fmtMin, todayStr } from '../../logic/dates';
+import { clampMin, type Draft, parsePlan } from '../../logic/plan';
+import { useStore } from '../../store/store';
+import { toast } from '../../store/toast';
 
 /** Write your day in plain words; check the list Mochi makes; add it. */
 export function TellMochi() {
@@ -24,7 +24,7 @@ export function TellMochi() {
     if (aiConfigured) {
       setBusy(true);
       try {
-        list = await (await import('../cloud/ai')).askAI(text, ctx);
+        list = await (await import('../../cloud/ai')).askAI(text, ctx);
       } catch (e) {
         console.error('AI failed', e);
         setHint('The AI is not available right now, so I read this myself. Please check it.');

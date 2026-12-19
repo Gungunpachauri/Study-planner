@@ -1,10 +1,10 @@
 import { CircleCheck, Download, Moon, Palette, Sprout, Sun, SunMoon, Timer, TriangleAlert, Upload, UserRound } from 'lucide-react';
-import { useRef, type ReactNode } from 'react';
-import { addDays, fmtDay, todayStr } from '../logic/dates';
-import { exportData, useStore } from '../store/store';
-import { toast } from '../store/toast';
-import { useCloud } from '../cloud/status';
-import { Seg } from './kit';
+import { type ReactNode, useRef } from 'react';
+import { useCloud } from '../../cloud/status';
+import { Seg } from '../../components/kit';
+import { addDays, fmtDay, todayStr } from '../../logic/dates';
+import { exportData, useStore } from '../../store/store';
+import { toast } from '../../store/toast';
 import { SyncCard } from './SyncCard';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

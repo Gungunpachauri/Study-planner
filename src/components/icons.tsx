@@ -10,6 +10,7 @@ import {
   Globe,
   Languages,
   Leaf,
+  type LucideIcon,
   Music,
   Palette,
   PenLine,
@@ -19,7 +20,6 @@ import {
   Server,
   Sparkles,
   Star,
-  type LucideIcon,
 } from 'lucide-react';
 import type { Kind, Subject } from '../logic/types';
 
@@ -55,6 +55,7 @@ export function SubjectIcon({ subject, size = 36 }: { subject?: Pick<Subject, 'i
 }
 
 export const KIND_ICON: Record<Kind, LucideIcon> = { learn: BookOpen, practice: PenLine, revise: RotateCcw };
+
 const KIND_LABEL: Record<Kind, string> = { learn: 'Learn', practice: 'Practice', revise: 'Revise' };
 
 /** A tiny label for the kind of task: learn, practice or revise. */

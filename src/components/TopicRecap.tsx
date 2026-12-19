@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { NOTE_COLORS } from '../logic/types';
 import { useStore } from '../store/store';
 import { toast } from '../store/toast';
+import { Mochi } from './Mochi';
 import { SubjectIcon } from './icons';
 import { Hearts, Sheet } from './kit';
-import { Mochi } from './Mochi';
 
 /** All notes for one topic, easy to read top to bottom, with a quick way to add one. */
 export function TopicRecap({ topicId, onClose }: { topicId: string; onClose: () => void }) {

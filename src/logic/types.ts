@@ -1,3 +1,6 @@
+/** The app's pages. */
+export type Tab = 'today' | 'week' | 'subjects' | 'problems' | 'review' | 'settings';
+
 export type Kind = 'learn' | 'practice' | 'revise';
 
 export const KINDS: { id: Kind; label: string }[] = [
@@ -55,7 +58,7 @@ export interface Task {
 
 export interface Goal {
   id: string;
-  /** Monday of the week (YYYY-MM-DD). */
+  /** First day of the week (YYYY-MM-DD). */
   weekStart: string;
   subjectId: string;
   text: string;
@@ -105,7 +108,7 @@ export interface Settings {
   sound: boolean;
   /** Weekday weeks begin on (0 = Sunday … 6 = Saturday). */
   weekStartDay: number;
-  /** Progress (streak, stats, trophies) counts from this day; '' = from the beginning. */
+  /** Progress (streak, stats) counts from this day; '' = from the beginning. */
   startDate: string;
 }
 

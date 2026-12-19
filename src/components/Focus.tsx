@@ -1,14 +1,14 @@
 import { AlarmClock, Coffee, Maximize2, Minimize2, NotebookPen, Pause, Play, Square, Timer } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { chime } from '../lib/fx';
 import { fmtClock, fmtMin } from '../logic/dates';
 import { focusElapsedMs, useStore } from '../store/store';
 import { toast } from '../store/toast';
-import { chime } from './fx';
-import { Ring, useNow } from './kit';
 import { Mochi } from './Mochi';
-import { SubjectIcon } from './icons';
-import { FinishSheet } from './tasks';
 import { TopicRecap } from './TopicRecap';
+import { SubjectIcon } from './icons';
+import { Ring, useNow } from './kit';
+import { FinishSheet } from './tasks/FinishSheet';
 
 /** The focus timer: full screen, or a small pill while you browse the app. */
 export function Focus() {

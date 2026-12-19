@@ -43,7 +43,7 @@ In the GitHub repo, set **Settings → Pages → Source** to **GitHub Actions**.
 
 ## Your data
 
-Your data is always stored in this browser (localStorage), and in your Firebase project once you sign in. Use **Settings → Download backup** to save a copy, and **Restore from file** to load one.
+Your data is always stored in this browser (localStorage), and in your Firebase project once you sign in. Use **Settings → Backup** to save a copy, and **Restore** to load one.
 
 ## Pages
 
@@ -51,7 +51,7 @@ Your data is always stored in this browser (localStorage), and in your Firebase 
 - **Week**: goals for each subject with progress rings, seven days in a column (drag tasks between days), and a **Someday** list for tasks without a day.
 - **Subjects**: pastel subject cards and ready-made roadmaps (DSA, Gen AI, Machine Learning, System Design). Open a subject to see two tabs:
   - **Topics**: mark them done, rate your confidence (1 to 5 hearts), add tasks.
-  - **Notes**: sticky notes, each with a topic you choose (or General). Filter by topic, search, pin, and pick a colour. 
+  - **Notes**: sticky notes, each with a topic you choose (or General). Filter by topic, search, pin, and pick a colour.
   - **Recap**: every topic has a Recap button that shows all its notes in one readable list, with a quick box to add a note. You can also open it from the notebook button on a task, the Recap button on the Up next card, and inside the focus timer.
 - **Problems**: a DSA problem log with difficulty, solved / with hint / stuck, the pattern it uses, and a redo flag ("+ Today" turns a redo into a task). Shows stats and the patterns you've practised.
 - **Review**: your week-in-review card, tips on what to improve, study time per day, subject breakdown, weak topics, and a study heatmap. The week gets a grade stamp.
@@ -65,8 +65,20 @@ Your data is always stored in this browser (localStorage), and in your Firebase 
 
 ## Code
 
-- `src/logic/`: pure logic (types, dates, weekly stats and tips, roadmaps)
-- `src/cloud/`: sign-in and sync (`merge.ts` decides what to keep, `sync.ts` talks to Firebase)
-- `src/store/store.ts`: the single Zustand store, saved to localStorage, with a `version` for migrating old saves. `toast.ts` holds the pop-up messages.
-- `src/ui/`: pages, plus `kit.tsx` (sheet, ring, faces, segmented control), `tasks.tsx` (task row, quick add, editor, finish dialog), `Focus.tsx` (timer), `fx.ts` (confetti, chime)
-- `src/styles.css`: the whole design system (light and dark themes)
+```
+src/
+  main.tsx          starts the app
+  App.tsx           header, notebook tabs, and which page is open
+  pages/            one folder per page: today, week, subjects, problems, review, settings
+  components/       pieces shared by pages: focus timer, topic recap, Mochi, icons, small UI kit
+    tasks/          task row, quick add, task editor, finish dialog
+  logic/            plain functions and types, no UI: dates, weekly stats and tips, text to tasks, roadmaps
+  store/            all app data (Zustand), old-save migration, pop-up messages
+  cloud/            Firebase: sign-in and sync, merging, AI, and your config
+  lib/              confetti and chime
+  styles/           tokens.css has the colours and fonts; then one file per area
+tests/              merging and text-to-tasks tests
+firestore.rules     who can read what in the cloud
+```
+
+Built with React, TypeScript and Vite.
