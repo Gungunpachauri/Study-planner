@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { htmlToText } from '../../lib/html';
 
 /** Shows a note's formatted text. With `recall`, highlights are covered until you tap them. */
 export function NoteView({ html, recall }: { html: string; recall?: boolean }) {
@@ -6,11 +7,16 @@ export function NoteView({ html, recall }: { html: string; recall?: boolean }) {
 
   useEffect(() => {
     let live = true;
-    import('./schema').then((m) => live && setSafe(m.cleanHtml(html)));
+    import('./schema')
+      .then((m) => live && setSafe(m.cleanHtml(html)))
+      .catch((e) => console.error('Could not load note formatting', e)); // the plain text stays
     return () => {
       live = false;
     };
   }, [html]);
+
+  // The formatting code loads once; show the words right away.
+  if (safe === null) return <div className="rich view" style={{ whiteSpace: 'pre-wrap' }}>{htmlToText(html)}</div>;
 
   return (
     <div
@@ -25,7 +31,7 @@ export function NoteView({ html, recall }: { html: string; recall?: boolean }) {
           mark.classList.toggle('shown');
         }
       }}
-      dangerouslySetInnerHTML={{ __html: safe ?? '' }}
+      dangerouslySetInnerHTML={{ __html: safe }}
     />
   );
 }
