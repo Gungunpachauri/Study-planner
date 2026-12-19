@@ -1,4 +1,4 @@
-import { AlarmClock, Coffee, Maximize2, Minimize2, NotebookPen, Pause, Play, Square, Timer } from 'lucide-react';
+import { AlarmClock, Coffee, ListChecks, Maximize2, Minimize2, NotebookPen, Pause, Play, Square, Timer } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { chime } from '../lib/fx';
 import { fmtClock, fmtMin } from '../logic/dates';
@@ -8,7 +8,7 @@ import { Mochi } from './Mochi';
 import { TopicRecap } from './notes/TopicRecap';
 import { SubjectIcon } from './icons';
 import { Ring, useNow } from './kit';
-import { Steps } from './tasks/Steps';
+import { Steps, stepsDone } from './tasks/Steps';
 import { FinishSheet } from './tasks/FinishSheet';
 
 /** The focus timer: full screen, or a small pill while you browse the app. */
@@ -79,51 +79,60 @@ export function Focus() {
     );
   }
 
+  const steps = !isBreak && !!task?.steps?.length;
+
   return (
     <div className={`focus ${isBreak ? 'break' : ''}`}>
       <button className="focus-min ghost round" onClick={() => st.minimizeFocus(true)} title="Minimize" aria-label="Minimize">
         <Minimize2 size={18} />
       </button>
-      <div className="focus-card">
-      <Mochi mood={over ? 'cheer' : isBreak ? 'sleep' : focus.pausedAt ? 'think' : 'happy'} size={96} className="focus-mochi sticker" />
-      <div className="focus-kicker">{isBreak ? 'Break time · stretch and sip some water' : over ? 'You did it!' : focus.pausedAt ? 'Paused' : 'Focus session'}</div>
-      {!isBreak && (
-        <h2 className="focus-task">
-          {task ? task.title : 'Free focus'}
-          {subject && <small><SubjectIcon subject={subject} size={22} /> {subject.name}{topic ? ` · ${topic.name}` : ''}</small>}
-        </h2>
-      )}
-      <Ring pct={Math.min(1, elapsed / total)} size={260} stroke={16} color={color}>
-        <div className="focus-time">{over ? '00:00' : fmtClock(left)}</div>
-        <div className="focus-sub">{over ? 'time’s up' : focus.pausedAt ? 'paused' : `of ${focus.lengthMin} min`}</div>
-      </Ring>
-
-      {over ? (
-        <div className="focus-controls">
-          {!isBreak && <button className="primary lg" onClick={takeBreak}><Coffee size={18} /> Take a {breakMin}-min break</button>}
-          {isBreak && <button className="primary lg" onClick={() => { st.endFocus(); st.startFocus(task?.id ?? null); }}><Play size={18} /> Focus again</button>}
-          <button className="lg" onClick={() => st.extendFocus(5)}>+5 min</button>
-          {!isBreak && task && <button className="lg" onClick={markDone}>Mark task done</button>}
-          <button className="lg" onClick={stop}>Close</button>
-        </div>
-      ) : (
-        <div className="focus-controls">
-          <button className="round xl" onClick={() => st.extendFocus(5)} title="Add 5 minutes">+5</button>
-          {focus.pausedAt ? (
-            <button className="primary round xxl" onClick={st.resumeFocus} aria-label="Resume"><Play size={30} fill="currentColor" /></button>
-          ) : (
-            <button className="primary round xxl" onClick={st.pauseFocus} aria-label="Pause"><Pause size={30} fill="currentColor" /></button>
+      <div className={`focus-card ${steps ? 'with-steps' : ''}`}>
+        <Mochi mood={over ? 'cheer' : isBreak ? 'sleep' : focus.pausedAt ? 'think' : 'happy'} size={96} className="focus-mochi sticker" />
+        <div className="focus-main">
+          <div className="focus-kicker">{isBreak ? 'Break time · stretch and sip some water' : over ? 'You did it!' : focus.pausedAt ? 'Paused' : 'Focus session'}</div>
+          {!isBreak && (
+            <h2 className="focus-task">
+              {task ? task.title : 'Free focus'}
+              {subject && <small><SubjectIcon subject={subject} size={22} /> {subject.name}{topic ? ` · ${topic.name}` : ''}</small>}
+            </h2>
           )}
-          <button className="round xl" onClick={stop} title="Stop and log time" aria-label="Stop"><Square size={18} fill="currentColor" /></button>
+          <Ring pct={Math.min(1, elapsed / total)} size={steps ? 220 : 260} stroke={16} color={color}>
+            <div className="focus-time">{over ? '00:00' : fmtClock(left)}</div>
+            <div className="focus-sub">{over ? 'time’s up' : focus.pausedAt ? 'paused' : `of ${focus.lengthMin} min`}</div>
+          </Ring>
+
+          {over ? (
+            <div className="focus-controls">
+              {!isBreak && <button className="primary lg" onClick={takeBreak}><Coffee size={18} /> Take a {breakMin}-min break</button>}
+              {isBreak && <button className="primary lg" onClick={() => { st.endFocus(); st.startFocus(task?.id ?? null); }}><Play size={18} /> Focus again</button>}
+              <button className="lg" onClick={() => st.extendFocus(5)}>+5 min</button>
+              {!isBreak && task && <button className="lg" onClick={markDone}>Mark task done</button>}
+              <button className="lg" onClick={stop}>Close</button>
+            </div>
+          ) : (
+            <div className="focus-controls">
+              <button className="round xl" onClick={() => st.extendFocus(5)} title="Add 5 minutes">+5</button>
+              {focus.pausedAt ? (
+                <button className="primary round xxl" onClick={st.resumeFocus} aria-label="Resume"><Play size={30} fill="currentColor" /></button>
+              ) : (
+                <button className="primary round xxl" onClick={st.pauseFocus} aria-label="Pause"><Pause size={30} fill="currentColor" /></button>
+              )}
+              <button className="round xl" onClick={stop} title="Stop and log time" aria-label="Stop"><Square size={18} fill="currentColor" /></button>
+            </div>
+          )}
+          {topic && (
+            <button className="sm focus-recap" onClick={() => setRecap(true)}><NotebookPen size={15} /> My {topic.name} notes</button>
+          )}
+          {!over && !isBreak && task && (
+            <button className="link focus-done" onClick={markDone}>Finished early? Mark the task done</button>
+          )}
         </div>
-      )}
-      {!isBreak && task && <Steps task={task} />}
-      {topic && (
-        <button className="sm focus-recap" onClick={() => setRecap(true)}><NotebookPen size={15} /> My {topic.name} notes</button>
-      )}
-      {!over && !isBreak && task && (
-        <button className="link focus-done" onClick={markDone}>Finished early? Mark the task done</button>
-      )}
+        {steps && task && (
+          <section className="focus-steps">
+            <h3><ListChecks size={17} strokeWidth={2.6} /> Subtopics <span className="muted">{stepsDone(task)}</span></h3>
+            <Steps task={task} />
+          </section>
+        )}
       </div>
       {recap && topic && <TopicRecap topicId={topic.id} onClose={() => setRecap(false)} />}
       {sheet}

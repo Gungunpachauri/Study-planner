@@ -6,7 +6,12 @@ import { App } from './App';
 import './cloud/status';
 import { Safe } from './components/Safe';
 import { keepAppOffline } from './lib/load';
+import { followOtherTabs } from './store/tabs';
 import './styles/index.css';
+
+followOtherTabs();
+// Ask the browser not to clear the planner when the disk gets full.
+navigator.storage?.persist?.().catch(() => {});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

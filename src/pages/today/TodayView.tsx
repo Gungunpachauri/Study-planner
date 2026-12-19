@@ -113,7 +113,7 @@ export function TodayView({ go, showWeekOf }: { go: (t: Tab) => void; showWeekOf
             <div className="up-next-meta">
               <SubjectIcon subject={nextSubject} size={24} /> {nextSubject?.name} · {fmtMin(next.estimateMin)}
             </div>
-            <Steps task={next} />
+            <Steps key={next.id} task={next} limit={5} />
             <div className="row">
               {focus?.taskId === next.id ? (
                 <button className="primary lg" onClick={() => useStore.getState().minimizeFocus(false)}>
