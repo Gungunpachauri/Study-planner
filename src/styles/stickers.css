@@ -99,3 +99,7 @@
 @media (max-width: 820px) {
   .cheer { bottom: 150px; }
 }
+
+/* Break time has no task to show, so your own picture gets more room. */
+.focus.break:has(.focus-mochi .my-sticker:not([hidden])) { padding-top: 150px; }
+.focus.break .focus-mochi:has(.my-sticker:not([hidden])) { --size: 170px !important; top: -126px; margin-left: -85px; }
