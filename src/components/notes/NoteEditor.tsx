@@ -3,12 +3,15 @@ import { Highlighter, NotebookPen, PenLine, Pin, Scissors, Sparkles, SpellCheck,
 import { lazy, Suspense, useRef, useState } from 'react';
 import { aiConfigured } from '../../cloud/config';
 import { htmlToText, noteHtml } from '../../lib/html';
+import { loadOrRefresh } from '../../lib/load';
 import { type Note, NOTE_COLORS, type Subject } from '../../logic/types';
 import { useStore } from '../../store/store';
 import { toast } from '../../store/toast';
 import { Sheet } from '../kit';
+import { Safe } from '../Safe';
+import { NoteView } from './NoteView';
 
-const RichEditor = lazy(() => import('./RichEditor'));
+const RichEditor = lazy(() => loadOrRefresh(() => import('./RichEditor')));
 
 /** What Mochi can do to the open note. `empty` ones also work before anything is written. */
 const HELP = [
@@ -80,9 +83,18 @@ export function NoteEditor({ subject, note, defaultTopic, onClose }: { subject: 
     <Sheet title={note ? 'Edit note' : 'New note'} onClose={save} wide>
       <div className="note-editor" style={{ ['--n' as string]: color }}>
         <input className="big-input" autoFocus={!note} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title, e.g. Sliding window template" />
-        <Suspense fallback={<div className="rich">Opening…</div>}>
-          <RichEditor html={start} onReady={(e) => { editor.current = e; }} onChange={setHtml} />
-        </Suspense>
+        <Safe
+          fallback={
+            <>
+              <p className="tell-hint">The editor could not load. Check your internet, then close this note and reload the app.</p>
+              <NoteView html={start} />
+            </>
+          }
+        >
+          <Suspense fallback={<div className="rich">Opening…</div>}>
+            <RichEditor html={start} onReady={(e) => { editor.current = e; }} onChange={setHtml} />
+          </Suspense>
+        </Safe>
       </div>
       {aiConfigured && (
         <div className="field">
