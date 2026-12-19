@@ -1,0 +1,62 @@
+# Study Manager
+
+A cute "sticker planner" for studying: a spiral notebook with coloured divider tabs on a gingham cloth, candy stickers, washi tape and Mochi the study cat. It covers subjects → topics → tasks, a week plan, a focus timer, a problem log, and a weekly review that tells you what to improve.
+
+## Run it
+
+```
+npm install
+npm run dev
+```
+
+Then open the address it prints (usually http://localhost:5173).
+
+- `npm run build` checks types and builds into `dist/`
+- `npm run typecheck` only checks types
+- `npm test` checks the sync merging
+
+## Cloud sync (free)
+
+Sync uses Firebase's free Spark plan: Google sign-in plus Firestore. Without it the app works on one device only.
+
+1. Create a project at https://console.firebase.google.com and stay on the Spark plan.
+2. **Authentication → Sign-in method**: switch on Google.
+3. **Firestore Database**: create a database in production mode, paste `firestore.rules` into its Rules tab, and publish.
+4. **Project settings → Your apps**: add a web app and copy its config into `src/cloud/config.ts`.
+5. **Authentication → Settings → Authorized domains**: add `<your-username>.github.io`.
+
+Then press **Settings → Sign in with Google** on every device. Devices merge item by item, and edits made offline are sent the next time the app is open online.
+
+## Hosting (free)
+
+In the GitHub repo, set **Settings → Pages → Source** to **GitHub Actions**. Every push to `main` then tests, builds and publishes the app.
+
+## Your data
+
+Your data is always stored in this browser (localStorage), and in your Firebase project once you sign in. Use **Settings → Download backup** to save a copy, and **Restore from file** to load one.
+
+## Pages
+
+- **Today**: a greeting, an **Up next** card with a one-click focus timer, quick add (type a task, pick a subject and a length, press Enter), tasks waiting from earlier days, your daily goal ring, tomorrow's tasks.
+- **Week**: goals for each subject with progress rings, seven days in a column (drag tasks between days), and a **Someday** list for tasks without a day.
+- **Subjects**: pastel subject cards and ready-made roadmaps (DSA, Gen AI, Machine Learning, System Design). Open a subject to see two tabs:
+  - **Topics**: mark them done, rate your confidence (1 to 5 hearts), add tasks.
+  - **Notes**: sticky notes, each with a topic you choose (or General). Filter by topic, search, pin, and pick a colour. 
+  - **Recap**: every topic has a Recap button that shows all its notes in one readable list, with a quick box to add a note. You can also open it from the notebook button on a task, the Recap button on the Up next card, and inside the focus timer.
+- **Problems**: a DSA problem log with difficulty, solved / with hint / stuck, the pattern it uses, and a redo flag ("+ Today" turns a redo into a task). Shows stats and the patterns you've practised.
+- **Review**: your week-in-review card, tips on what to improve, study time per day, subject breakdown, weak topics, and a study heatmap. The week gets a grade stamp.
+- **Settings** (the gear button): your name and daily goal, focus and break length and chime, the day your week starts on, Day / Night / Auto look, **Fresh start**, and backup, restore or delete your data.
+
+**Fresh start:** Settings → "Start fresh from tomorrow" removes all tasks, problems, week goals and topic ratings. Subjects, topics and notes stay. Your streak and stats count from tomorrow, and weeks begin on tomorrow's weekday.
+
+**Focus timer:** press ▶ on any task, or "Start focus" on the Up next card. It's a Pomodoro-style timer: pause, +5 min, take a break, or minimize it to a small pill while you use the app. Time you focus is logged on the task, and it survives a page reload.
+
+**Install on your phone:** open the GitHub Pages address on your phone and choose "Add to Home screen". It works offline.
+
+## Code
+
+- `src/logic/`: pure logic (types, dates, weekly stats and tips, roadmaps)
+- `src/cloud/`: sign-in and sync (`merge.ts` decides what to keep, `sync.ts` talks to Firebase)
+- `src/store/store.ts`: the single Zustand store, saved to localStorage, with a `version` for migrating old saves. `toast.ts` holds the pop-up messages.
+- `src/ui/`: pages, plus `kit.tsx` (sheet, ring, faces, segmented control), `tasks.tsx` (task row, quick add, editor, finish dialog), `Focus.tsx` (timer), `fx.ts` (confetti, chime)
+- `src/styles.css`: the whole design system (light and dark themes)

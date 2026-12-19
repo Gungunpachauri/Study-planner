@@ -1,0 +1,10 @@
+{
+  "name": "Study Manager",
+  "short_name": "Study",
+  "description": "Plan your study days and weeks, focus, and track your progress.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fff3f6",
+  "theme_color": "#ff8fb5",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
