@@ -1,6 +1,6 @@
 import { NotebookPen, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { TopicRecap } from '../../components/TopicRecap';
+import { TopicRecap } from '../../components/notes/TopicRecap';
 import { Hearts, Sheet } from '../../components/kit';
 import { TaskEditor } from '../../components/tasks/TaskEditor';
 import type { Topic } from '../../logic/types';

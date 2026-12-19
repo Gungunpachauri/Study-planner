@@ -5,9 +5,10 @@ import { fmtClock, fmtMin } from '../logic/dates';
 import { focusElapsedMs, useStore } from '../store/store';
 import { toast } from '../store/toast';
 import { Mochi } from './Mochi';
-import { TopicRecap } from './TopicRecap';
+import { TopicRecap } from './notes/TopicRecap';
 import { SubjectIcon } from './icons';
 import { Ring, useNow } from './kit';
+import { Steps } from './tasks/Steps';
 import { FinishSheet } from './tasks/FinishSheet';
 
 /** The focus timer: full screen, or a small pill while you browse the app. */
@@ -116,6 +117,7 @@ export function Focus() {
           <button className="round xl" onClick={stop} title="Stop and log time" aria-label="Stop"><Square size={18} fill="currentColor" /></button>
         </div>
       )}
+      {!isBreak && task && <Steps task={task} />}
       {topic && (
         <button className="sm focus-recap" onClick={() => setRecap(true)}><NotebookPen size={15} /> My {topic.name} notes</button>
       )}

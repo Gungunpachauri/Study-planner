@@ -1,5 +1,6 @@
 import { BookOpen, CalendarDays, ChartColumn, Flame, Puzzle, Settings as Cog, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Buddy } from './components/buddy/Buddy';
 import { Focus } from './components/Focus';
 import { Mochi } from './components/Mochi';
 import { Ring, Toasts } from './components/kit';
@@ -111,6 +112,7 @@ export function App() {
       </nav>
 
       <Focus />
+      <Buddy />
       <Toasts />
     </div>
   );

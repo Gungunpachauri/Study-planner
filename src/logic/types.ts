@@ -33,6 +33,12 @@ export interface Topic {
   done: boolean;
 }
 
+/** One subtopic inside a task, ticked off on its own. */
+export interface Step {
+  text: string;
+  done: boolean;
+}
+
 export interface Task {
   id: string;
   subjectId: string;
@@ -50,6 +56,8 @@ export interface Task {
   spentMin: number | null;
   /** Minutes logged on it with the focus timer. */
   focusMin: number;
+  /** Subtopics to cover. Missing when there are none. */
+  steps?: Step[];
   notes: string;
   /** How many times it was moved to another day. */
   rescheduled: number;
@@ -71,7 +79,10 @@ export interface Note {
   /** The topic it belongs to; null = a general note for the subject. */
   topicId: string | null;
   title: string;
+  /** Plain text, for search and note cards. */
   body: string;
+  /** The same text with formatting, as HTML. Missing on notes written before formatting existed. */
+  doc?: string;
   color: string;
   pinned: boolean;
   createdAt: number;

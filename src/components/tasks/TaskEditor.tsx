@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toSteps } from '../../logic/plan';
 import { addDays, fmtMin, todayStr } from '../../logic/dates';
 import { type Kind, KINDS, type Task } from '../../logic/types';
 import { useStore } from '../../store/store';
@@ -18,6 +19,7 @@ export function TaskEditor({ task, defaults, onDone }: { task?: Task; defaults?:
   const [kind, setKind] = useState<Kind>(init.kind ?? 'learn');
   const [est, setEst] = useState(init.estimateMin ?? 25);
   const [date, setDate] = useState(init.date ?? '');
+  const [steps, setSteps] = useState(init.steps?.map((s) => s.text).join('\n') ?? '');
   const [notes, setNotes] = useState(init.notes ?? '');
   const myTopics = topics.filter((t) => t.subjectId === subjectId);
   const today = todayStr();
@@ -33,6 +35,8 @@ export function TaskEditor({ task, defaults, onDone }: { task?: Task; defaults?:
       title: title.trim() || topic?.name || 'Study session',
       kind,
       estimateMin: Math.max(5, est),
+      // Subtopics that were already ticked stay ticked.
+      steps: toSteps(steps.split('\n')).map((s) => ({ ...s, done: !!init.steps?.some((x) => x.done && x.text === s.text) })),
       notes,
     };
     const st = useStore.getState();
@@ -108,6 +112,11 @@ export function TaskEditor({ task, defaults, onDone }: { task?: Task; defaults?:
           <button type="button" className={`pill ${!date ? 'on' : ''}`} onClick={() => setDate('')}>Someday</button>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Pick a day" />
         </div>
+      </div>
+
+      <div className="field">
+        <span className="label">Subtopics, one per line</span>
+        <textarea rows={Math.min(8, Math.max(2, steps.split('\n').length))} value={steps} onChange={(e) => setSteps(e.target.value)} placeholder="e.g. Lists&#10;Dictionaries" />
       </div>
 
       <div className="field">

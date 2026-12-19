@@ -15,12 +15,20 @@ export function useNow(ms = 1000): number {
   return now;
 }
 
+/** Open dialogs, newest last: Escape closes only the top one. */
+const openSheets: symbol[] = [];
+
 export function Sheet({ title, onClose, children, wide }: { title: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  const [me] = useState(() => Symbol());
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    openSheets.push(me);
+    return () => void openSheets.splice(openSheets.indexOf(me), 1);
+  }, [me]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && openSheets.at(-1) === me && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, me]);
   // Rendered at the top of the page, so a card it was opened from can never squash or clip it.
   return createPortal(
     <div className="backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()} onClick={(e) => e.stopPropagation()}>

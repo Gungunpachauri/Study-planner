@@ -11,10 +11,10 @@ export const firebaseConfig = {
 };
 
 /**
- * Optional, for the AI in "Tell Mochi": the reCAPTCHA Enterprise site key used by App Check.
+ * Optional, for Mochi's AI: the reCAPTCHA Enterprise site key used by App Check.
  * It is public too. While it is empty, the built-in reader is used instead.
  */
-export const recaptchaKey = '';
+export const recaptchaKey: string = '6LfAfksuAAAAANZ0GKjtSjDzB8F_0FYkQcF79adx';
 
 export const cloudConfigured = firebaseConfig.apiKey !== '' && firebaseConfig.projectId !== '';
 export const aiConfigured = cloudConfigured && recaptchaKey !== '';

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { addDays, fromStr, todayStr } from '../logic/dates';
+import { clampMin, type Draft } from '../logic/plan';
 import { STARTERS } from '../logic/starter';
 import {
   COLORS,
@@ -34,7 +35,10 @@ interface Actions {
   deleteTopic(id: string): void;
 
   addTask(t: NewTask): string;
+  /** Adds checked drafts; ones without a subject go to "General". Returns the new ids. */
+  addDrafts(drafts: Draft[]): string[];
   updateTask(id: string, patch: Partial<Task>): void;
+  toggleStep(id: string, index: number): void;
   deleteTask(id: string): Task | undefined;
   restoreTask(t: Task): void;
   completeTask(id: string, opts: { spentMin?: number | null; confidence?: number | null }): void;
@@ -163,8 +167,20 @@ export const useStore = create<Store>()(
         set((s) => ({ tasks: [...s.tasks, task] }));
         return id;
       },
+      addDrafts(drafts) {
+        return drafts.map((d) => {
+          const known = get().subjects.find((s) => s.id === d.subjectId) ?? get().subjects.find((s) => s.name.toLowerCase() === 'general');
+          const subjectId = known?.id ?? get().addSubject('General', undefined, 'star');
+          const topicId = get().topics.some((t) => t.id === d.topicId) ? d.topicId : null;
+          return get().addTask({ ...d, title: d.title.trim(), subjectId, topicId, estimateMin: clampMin(d.estimateMin) });
+        });
+      },
       updateTask(id, patch) {
         set((s) => ({ tasks: s.tasks.map((x) => (x.id === id ? { ...x, ...patch } : x)) }));
+      },
+      toggleStep(id, index) {
+        const steps = get().tasks.find((x) => x.id === id)?.steps;
+        if (steps) get().updateTask(id, { steps: steps.map((s, i) => (i === index ? { ...s, done: !s.done } : s)) });
       },
       deleteTask(id) {
         const task = get().tasks.find((x) => x.id === id);

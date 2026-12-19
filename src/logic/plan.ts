@@ -1,4 +1,4 @@
-import type { Kind, Subject, Topic } from './types';
+import type { Kind, Step, Subject, Topic } from './types';
 
 /** A task read from free text, shown for checking before it is added. */
 export interface Draft {
@@ -9,6 +9,8 @@ export interface Draft {
   kind: Kind;
   estimateMin: number;
   date: string | null;
+  /** Subtopics to tick off. Missing when there are none. */
+  steps?: Step[];
 }
 
 export interface PlanContext {
@@ -96,76 +98,162 @@ function best<T extends { name: string }>(text: string, list: T[]): T | undefine
   return found;
 }
 
-/** Turns plain text into tasks, on this device. Unclear things are left for the person to fix. */
-export function parsePlan(text: string, { subjects, topics, today }: PlanContext): Draft[] {
-  const out: Draft[] = [];
-  const andVerb = new RegExp(`\\s+and\\s+(?=(?:${VERBS})\\b)`, 'i');
-  const splitter = new RegExp(`[,;]+|[.!?]+(?:\\s+|$)|\\s+(?:and\\s+)?(?:then|after that)\\s+|${andVerb.source}`, 'i');
+/** Takes markdown signs off a line: "**Lists** (`dict`)" becomes "Lists (dict)". */
+const plain = (s: string) => s.replace(/^\s*#{1,6}\s+/, '').replace(/\*\*|__|`/g, '').trim();
 
-  for (const raw of text.split(/\n+/)) {
-    let line = raw.replace(BULLET, '');
-    let lineDate: string | null = today;
-    let lineSubject: string | null = null;
+const kindOf = (text: string): Kind =>
+  /\b(revis\w*|review|recap|repeat)\b/i.test(text)
+    ? 'revise'
+    : /\b(solve|practi[cs]\w*|problems?|questions?|exercises?|build|code|coding|implement|leetcode)\b/i.test(text)
+      ? 'practice'
+      : 'learn';
 
-    // "DSA: trees, graphs" or "Tomorrow: ..." sets the subject or day for the whole line.
-    const head = line.match(/^\s*([^:,]{1,40}):\s+(.+)$/);
-    if (head) {
-      const day = head[1].match(DATE);
-      const subject = best(norm(head[1]), subjects);
-      if (day || subject) {
-        if (day) lineDate = readDate(day[1], today);
-        if (subject) lineSubject = subject.id;
-        line = head[2];
-      }
+/** Reads one task. A text with only a length in it gives { min } and no task. */
+function readTask(text: string, ctx: PlanContext, date: string | null, lineSubject: string | null): { min: number | null; draft?: Draft } {
+  const { min, rest } = takeMinutes(text);
+  const title = rest
+    .replace(/\(\s*\)|\[\s*\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(FILLER, '')
+    .replace(/^[-–—:\s]+|[-–—:\s]+$/g, '')
+    .replace(/\s+(?:for|on|by)$/i, '');
+  if (!/[\p{L}\p{N}]/u.test(title)) return { min };
+
+  const n = norm(title);
+  const subject = best(n, ctx.subjects);
+  const subjectId = subject?.id ?? lineSubject;
+  const topic = best(n, subjectId ? ctx.topics.filter((t) => t.subjectId === subjectId) : ctx.topics);
+  const kind = kindOf(title);
+  // Just "dsa": use the name as it is written in the planner.
+  const exact = [subject, topic].find((x) => x?.name.toLowerCase() === title.toLowerCase());
+  return {
+    min,
+    draft: {
+      title: exact?.name ?? title[0].toUpperCase() + title.slice(1),
+      subjectId: subjectId ?? topic?.subjectId ?? null,
+      topicId: topic?.id ?? null,
+      kind,
+      estimateMin: min ?? { learn: 30, practice: 45, revise: 20 }[kind],
+      date,
+    },
+  };
+}
+
+/** Reads a line that may hold several tasks: "solve 3 problems 1 hour, read RAG and revise trees". */
+function readLine(raw: string, ctx: PlanContext, out: Draft[]) {
+  const andVerb = `\\s+and\\s+(?=(?:${VERBS})\\b)`;
+  const splitter = new RegExp(`[,;]+|[.!?]+(?:\\s+|$)|\\s+(?:and\\s+)?(?:then|after that)\\s+|${andVerb}`, 'i');
+  let line = plain(raw.replace(BULLET, ''));
+  let lineDate: string | null = ctx.today;
+  let lineSubject: string | null = null;
+
+  // "DSA: trees, graphs" or "Tomorrow: ..." sets the subject or day for the whole line.
+  const head = line.match(/^\s*([^:,]{1,40}):\s+(.+)$/);
+  if (head) {
+    const day = head[1].match(DATE);
+    const subject = best(norm(head[1]), ctx.subjects);
+    if (day || subject) {
+      if (day) lineDate = readDate(day[1], ctx.today);
+      if (subject) lineSubject = subject.id;
+      line = head[2];
     }
+  }
 
-    for (const piece of line.split(splitter)) {
-      let seg = (piece ?? '').trim().replace(FILLER, '');
-      if (!seg) continue;
+  for (const piece of line.split(splitter)) {
+    let seg = (piece ?? '').trim().replace(FILLER, '');
+    if (!seg) continue;
+    let date = lineDate;
+    const day = seg.match(DATE);
+    if (day) {
+      date = readDate(day[1], ctx.today);
+      if (day.index === 0) lineDate = date; // "tomorrow revise trees, read RAG" covers both
+      seg = seg.replace(DATE, ' ').trim().replace(FILLER, '');
+    }
+    const { min, draft } = readTask(seg, ctx, date, lineSubject);
+    if (draft) out.push(draft);
+    // Only a length, as in "trees, 45 min": it belongs to the task before it.
+    else if (min && out.length) out[out.length - 1].estimateMin = min;
+  }
+}
 
-      let date = lineDate;
-      const day = seg.match(DATE);
-      if (day) {
-        date = readDate(day[1], today);
-        if (day.index === 0) lineDate = date; // "tomorrow revise trees, read RAG" covers both
-        seg = seg.replace(DATE, ' ').trim().replace(FILLER, '');
-      }
-      const { min, rest } = takeMinutes(seg);
-      const title = rest
-        .replace(/\s+/g, ' ')
-        .trim()
-        .replace(FILLER, '')
-        .replace(/^[-–:\s]+|[-–:\s]+$/g, '')
-        .replace(/\s+(?:for|on|by)$/i, '');
-      if (!/[\p{L}\p{N}]/u.test(title)) {
-        // Only a length, as in "trees, 45 min": it belongs to the task before it.
-        if (min && out.length) out[out.length - 1].estimateMin = min;
+/** "Study:", "Subtopics:" and so on: introduces a list, and is not a task itself. */
+const LABEL = /^(?:study|learn|read|cover|practi[cs]e|solve|revise|review|(?:sub-?)?topics?|includes?|things to (?:study|learn|do)|what to (?:study|learn))\s*:?$/i;
+/** A heading that only says "these are my tasks". */
+const TODO = /^(?:my\s+)?(?:to-?\s?do(?:\s+list)?|tasks?|plan|list|goals?|work)?$/i;
+const SYMBOL = /^\s*[-*•–]\s+/;
+
+/**
+ * Turns plain text into tasks, on this device. Unclear things are left for the
+ * person to fix. A heading with a list under it is one task with subtopics.
+ */
+export function parsePlan(text: string, ctx: PlanContext): Draft[] {
+  const out: Draft[] = [];
+  const lines = text.split('\n').filter((l) => l.trim());
+  const isLabel = (l: string | undefined) => !!l && LABEL.test(plain(l));
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    // Find the list under this line, skipping a label such as "Study:".
+    let j = i + 1;
+    let label = '';
+    if (isLabel(lines[j])) label = plain(lines[j++]);
+    const style = lines[j] && BULLET.test(lines[j]) ? SYMBOL.test(lines[j]) : null;
+    const isHeading = style !== null && !SYMBOL.test(line) && !(BULLET.test(line) && !style);
+    if (!isHeading) {
+      if (!isLabel(line)) readLine(line, ctx, out);
+      continue;
+    }
+    const first = lines[j];
+    const items: string[] = [];
+    while (j < lines.length) {
+      if (isLabel(lines[j]) && items.length) label = plain(lines[j]);
+      else if (BULLET.test(lines[j]) && SYMBOL.test(lines[j]) === style) items.push(plain(lines[j].replace(BULLET, '')));
+      else break;
+      j++;
+    }
+    // "2) RAG" then one "- call mom" are two tasks, unless the second is indented.
+    if (BULLET.test(line) && items.length < 2 && !/^\s{2,}|^\t/.test(first)) {
+      readLine(line, ctx, out);
+      continue;
+    }
+    i = j - 1;
+
+    let heading = plain(line.replace(BULLET, '')).replace(/^(?:topic|day|part|section|module|chapter|unit|step)\s+\w{1,3}\s*[-–—:.)]+\s*/i, '');
+    const day = heading.match(DATE);
+    const date = day ? readDate(day[1], ctx.today) : ctx.today;
+    if (day) heading = heading.replace(DATE, ' ').trim();
+    const name = heading.replace(/[-–—:\s]+$/, '');
+    const isTask = !TODO.test(name) && !isLabel(name) && (takeMinutes(heading).min !== null || !items.some((x) => takeMinutes(x).min !== null));
+    if (isTask) {
+      const { draft } = readTask(heading, ctx, date, null);
+      if (draft) {
+        if (label && draft.kind === 'learn') draft.kind = kindOf(label);
+        out.push({ ...draft, steps: toSteps(items) });
         continue;
       }
-
-      const n = norm(title);
-      const subject = best(n, subjects);
-      const subjectId = subject?.id ?? lineSubject;
-      const topic = best(n, subjectId ? topics.filter((t) => t.subjectId === subjectId) : topics);
-      const kind: Kind = /\b(revis\w*|review|recap|repeat)\b/i.test(title)
-        ? 'revise'
-        : /\b(solve|practi[cs]\w*|problems?|questions?|exercises?|build|code|coding|implement|leetcode)\b/i.test(title)
-          ? 'practice'
-          : 'learn';
-      // Just "dsa": use the name as it is written in the planner.
-      const exact = [subject, topic].find((x) => x?.name.toLowerCase() === title.toLowerCase());
-      out.push({
-        title: exact?.name ?? title[0].toUpperCase() + title.slice(1),
-        subjectId: subjectId ?? topic?.subjectId ?? null,
-        topicId: topic?.id ?? null,
-        kind,
-        estimateMin: min ?? { learn: 30, practice: 45, revise: 20 }[kind],
-        date,
-      });
+    }
+    // "Today:" or "DSA:" over a list of separate tasks.
+    const subject = best(norm(name), ctx.subjects);
+    for (const item of items) {
+      const from = out.length;
+      readLine(item, ctx, out);
+      for (const d of out.slice(from)) {
+        if (day && !DATE.test(item)) d.date = date;
+        if (subject && !d.subjectId) d.subjectId = subject.id;
+      }
     }
   }
   return out.slice(0, 20);
 }
+
+/** Up to 30 subtopics, nothing ticked yet. */
+export const toSteps = (items: string[]): Step[] =>
+  items
+    .map((x) => x.replace(/\s+/g, ' ').trim().slice(0, 200))
+    .filter(Boolean)
+    .slice(0, 30)
+    .map((text) => ({ text, done: false }));
 
 /** Checks what the AI sent back: only real subjects, topics, days and lengths get through. */
 export function cleanDrafts(raw: unknown, { subjects, topics, today }: PlanContext): Draft[] {
@@ -176,6 +264,7 @@ export function cleanDrafts(raw: unknown, { subjects, topics, today }: PlanConte
     if (!title) return [];
     const subject = subjects.find((s) => same(r.subject, s.name));
     const topic = topics.find((t) => same(r.topic, t.name) && (!subject || t.subjectId === subject.id));
+    const steps = Array.isArray(r.steps) ? toSteps(r.steps.filter((x: unknown) => typeof x === 'string')) : [];
     const day = typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && shift(r.date, 0) === r.date ? r.date : today;
     return [
       {
@@ -185,6 +274,7 @@ export function cleanDrafts(raw: unknown, { subjects, topics, today }: PlanConte
         kind: r.kind === 'practice' || r.kind === 'revise' ? r.kind : 'learn',
         estimateMin: clampMin(Number(r.minutes)),
         date: day < today ? today : day,
+        ...(steps.length > 0 && { steps }),
       },
     ];
   });

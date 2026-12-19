@@ -13,6 +13,13 @@
   "dependencies": {
     "@fontsource-variable/baloo-2": "^5.3.1",
     "@fontsource-variable/quicksand": "^5.3.1",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-highlight": "^3.35.3",
+    "@tiptap/extension-list": "^3.35.3",
+    "@tiptap/extensions": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "firebase": "^13.5.1",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",

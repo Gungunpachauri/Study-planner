@@ -1,11 +1,16 @@
-import { NotebookPen, Pin, Plus } from 'lucide-react';
+import { EyeOff, MessageCircleHeart, NotebookPen, Pin, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { NOTE_COLORS } from '../logic/types';
-import { useStore } from '../store/store';
-import { toast } from '../store/toast';
-import { Mochi } from './Mochi';
-import { SubjectIcon } from './icons';
-import { Hearts, Sheet } from './kit';
+import { aiConfigured } from '../../cloud/config';
+import { noteHtml } from '../../lib/html';
+import { type Note, NOTE_COLORS } from '../../logic/types';
+import { useBuddy } from '../../store/buddy';
+import { useStore } from '../../store/store';
+import { toast } from '../../store/toast';
+import { SubjectIcon } from '../icons';
+import { Hearts, Sheet } from '../kit';
+import { Mochi } from '../Mochi';
+import { NoteEditor } from './NoteEditor';
+import { NoteView } from './NoteView';
 
 /** All notes for one topic, easy to read top to bottom, with a quick way to add one. */
 export function TopicRecap({ topicId, onClose }: { topicId: string; onClose: () => void }) {
@@ -17,19 +22,13 @@ export function TopicRecap({ topicId, onClose }: { topicId: string; onClose: () 
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Note | null>(null);
+  const [recall, setRecall] = useState(false);
   if (!topic || !subject) return null;
 
   const add = () => {
     if (!title.trim() && !body.trim()) return;
-    useStore.getState().addNote({
-      subjectId: subject.id,
-      topicId,
-      title: title.trim(),
-      body,
-      color: NOTE_COLORS[notes.length % NOTE_COLORS.length],
-      pinned: false,
-    });
+    useStore.getState().addNote({ subjectId: subject.id, topicId, title: title.trim(), body, color: NOTE_COLORS[notes.length % NOTE_COLORS.length] });
     setTitle('');
     setBody('');
     toast({ icon: NotebookPen, text: 'Note added to ' + topic.name });
@@ -53,7 +52,19 @@ export function TopicRecap({ topicId, onClose }: { topicId: string; onClose: () 
         <span className="label">How well you know it</span>
         <Hearts value={topic.confidence} />
         <span className="muted">{notes.length} note{notes.length === 1 ? '' : 's'}</span>
+        <span className="grow" />
+        {notes.some((n) => n.doc?.includes('<mark')) && (
+          <button className={`pill sm ${recall ? 'on' : ''}`} aria-pressed={recall} onClick={() => setRecall(!recall)} title="Cover the highlights and try to remember them">
+            <EyeOff size={14} strokeWidth={2.4} /> Test my memory
+          </button>
+        )}
+        {aiConfigured && (
+          <button className="pill sm" onClick={() => { useBuddy.getState().show(topicId); onClose(); }}>
+            <MessageCircleHeart size={14} strokeWidth={2.4} /> Ask Mochi
+          </button>
+        )}
       </div>
+      {recall && <p className="recap-hint">Say the covered part out loud, then tap it to check.</p>}
 
       {notes.length === 0 ? (
         <div className="recap-empty">
@@ -62,17 +73,13 @@ export function TopicRecap({ topicId, onClose }: { topicId: string; onClose: () 
         </div>
       ) : (
         <div className="recap-list">
-          {notes.map((n) =>
-            editing === n.id ? (
-              <EditCard key={n.id} id={n.id} onDone={() => setEditing(null)} />
-            ) : (
-              <article key={n.id} className="recap-note" style={{ ['--n' as string]: n.color }} onClick={() => setEditing(n.id)} title="Tap to edit">
-                {n.pinned && <Pin size={14} className="note-pin" />}
-                {n.title && <h4>{n.title}</h4>}
-                {n.body && <p>{n.body}</p>}
-              </article>
-            ),
-          )}
+          {notes.map((n) => (
+            <article key={n.id} className="recap-note" style={{ ['--n' as string]: n.color }} onClick={() => setEditing(n)} title="Tap to edit">
+              {n.pinned && <Pin size={14} className="note-pin" />}
+              {n.title && <h4>{n.title}</h4>}
+              {n.body && <NoteView html={noteHtml(n)} recall={recall} />}
+            </article>
+          ))}
         </div>
       )}
 
@@ -94,27 +101,7 @@ export function TopicRecap({ topicId, onClose }: { topicId: string; onClose: () 
           </button>
         </div>
       </div>
+      {editing && <NoteEditor subject={subject} note={editing} defaultTopic={topicId} onClose={() => setEditing(null)} />}
     </Sheet>
-  );
-}
-
-function EditCard({ id, onDone }: { id: string; onDone: () => void }) {
-  const note = useStore((s) => s.notes.find((n) => n.id === id));
-  const [title, setTitle] = useState(note?.title ?? '');
-  const [body, setBody] = useState(note?.body ?? '');
-  if (!note) return null;
-  const save = () => {
-    useStore.getState().updateNote(id, { title: title.trim(), body });
-    onDone();
-  };
-  return (
-    <div className="recap-note editing" style={{ ['--n' as string]: note.color }}>
-      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" autoFocus />
-      <textarea rows={5} value={body} onChange={(e) => setBody(e.target.value)} />
-      <div className="row end">
-        <button className="ghost sm" onClick={onDone}>Cancel</button>
-        <button className="primary sm" onClick={save}>Save</button>
-      </div>
-    </div>
   );
 }

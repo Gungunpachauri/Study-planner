@@ -1,9 +1,9 @@
 import { Pin, Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { Mochi } from '../../components/Mochi';
+import { NoteEditor } from '../../components/notes/NoteEditor';
 import type { Note, Subject } from '../../logic/types';
 import { useStore } from '../../store/store';
-import { NoteEditor } from './NoteEditor';
 
 /** A subject's notes as sticky notes, filtered by topic. */
 export function NotesPanel({ subject, topicFilter, setTopicFilter }: { subject: Subject; topicFilter: string; setTopicFilter: (id: string) => void }) {

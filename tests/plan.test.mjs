@@ -46,6 +46,28 @@ test('the longest match wins, and joined names match', () => {
   assert.equal(p('genai 2 hours')[0].subjectId, 'ai');
 });
 test('a bare subject keeps its spelling', () => assert.equal(p('dsa 2 hours')[0].title, 'DSA'));
+test('a heading with a list under it is one task with subtopics', () => {
+  const text = `Topic A — Python for DSA (20 min)
+Study:
+
+* Lists and list operations
+* Dictionaries (\`dict\`)
+* \`enumerate()\`
+* \`collections.Counter\``;
+  const [d, ...more] = p(text);
+  assert.equal(more.length, 0);
+  assert.deepEqual([d.title, d.subjectId, d.estimateMin, d.kind, d.date], ['Python for DSA', 'dsa', 20, 'learn', ctx.today]);
+  assert.deepEqual(d.steps.map((s) => s.text), ['Lists and list operations', 'Dictionaries (dict)', 'enumerate()', 'collections.Counter']);
+  assert.equal(d.steps.some((s) => s.done), false);
+  const two = p(`${text}\n\nTopic B — Sliding Window (1 hour)\nPractice:\n- Fixed size\n- Variable size`);
+  assert.deepEqual(two.map((x) => [x.title, x.estimateMin, x.kind, x.steps.length]), [['Python for DSA', 20, 'learn', 4], ['Sliding Window', 60, 'practice', 2]]);
+  assert.equal(p('1. Trees\n   - DFS\n   - BFS\n2. RAG\n   - chunking').length, 2);
+});
+test('a list of separate tasks stays separate', () => {
+  assert.deepEqual(p('Tomorrow:\n- revise trees\n- read RAG').map((d) => [d.title, d.date, d.steps]), [['Revise trees', '2026-12-20', undefined], ['Read RAG', '2026-12-20', undefined]]);
+  assert.deepEqual(p('DSA\n- arrays 1h\n- solve 3 problems 30 min').map((d) => [d.subjectId, d.estimateMin]), [['dsa', 60], ['dsa', 30]]);
+  assert.equal(p('My to do list:\n- trees\n- RAG').length, 2);
+});
 test('empty text gives nothing', () => assert.deepEqual(p(' \n , '), []));
 test('AI answers are checked', () => {
   const [a, b] = cleanDrafts(

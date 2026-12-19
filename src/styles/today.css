@@ -77,6 +77,8 @@
 .tell-fields select, .tell-fields input { padding: 4px 8px; border-radius: 10px; }
 .tell-min { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
 .tell-min input { width: 68px; }
+.tell-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.tell-step { display: inline-flex; align-items: center; gap: 2px; padding: 1px 2px 1px 10px; font-size: 0.82rem; font-weight: 600; background: var(--page-2); border: 1.5px solid var(--line); border-radius: 999px; }
 
 @media (max-width: 1080px) {
   .today { grid-template-columns: 1fr; }

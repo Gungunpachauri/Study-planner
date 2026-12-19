@@ -27,15 +27,15 @@ Sync uses Firebase's free Spark plan: Google sign-in plus Firestore. Without it 
 
 Then press **Settings → Sign in with Google** on every device. Devices merge item by item, and edits made offline are sent the next time the app is open online.
 
-### Free AI for "Tell Mochi" (optional)
+### Free AI for Mochi (optional)
 
-"Tell Mochi" on the Today page turns plain text into tasks. A built-in reader does this on your device. For vague requests ("3 hours for my interview"), connect Gemini through Firebase AI Logic, which has a free tier on the Spark plan:
+"Tell Mochi" on the Today page turns plain text into tasks. A built-in reader does this on your device. For the Mochi chat, help inside notes, and vague requests ("3 hours for my interview"), connect Gemini through Firebase AI Logic, which has a free tier on the Spark plan:
 
 1. Firebase console → **AI Services → AI Logic → Get started**, and choose the **Gemini Developer API**.
 2. Create a **reCAPTCHA Enterprise** website key for `<your-username>.github.io`, register it under **Security → App Check** for the web app, and put it in `recaptchaKey` in `src/cloud/config.ts`.
 3. To use the AI on localhost, add the debug token printed in the browser console under **App Check → Apps → Manage debug tokens**.
 
-With the AI on, your message and your subject and topic names are sent to Google when you press **Make my list**. If the AI can't answer, the built-in reader takes over.
+With the AI on, these are sent to Google when you use it: your message, your name, subject and topic names, today's tasks, and the notes of the topic you chose (or the note you asked Mochi to change). The chat itself is kept on that device only. If the AI can't answer, the built-in reader takes over.
 
 ## Hosting (free)
 
@@ -47,12 +47,14 @@ Your data is always stored in this browser (localStorage), and in your Firebase 
 
 ## Pages
 
+- **Mochi**: the button in the corner opens a chat with your study buddy (needs the AI). It explains things, writes short notes, makes quizzes and flashcards, and plans tasks. It only adds something when you tap the button under it.
+- **Subtopics**: paste a heading with a list under it into Tell Mochi and you get one task with subtopics to tick off.
 - **Today**: a greeting, an **Up next** card with a one-click focus timer, **Tell Mochi** (write your plan in plain words, check the list, add it), quick add for one task, tasks waiting from earlier days, your daily goal ring, tomorrow's tasks.
 - **Week**: goals for each subject with progress rings, seven days in a column (drag tasks between days), and a **Someday** list for tasks without a day.
 - **Subjects**: pastel subject cards and ready-made roadmaps (DSA, Gen AI, Machine Learning, System Design). Open a subject to see two tabs:
   - **Topics**: mark them done, rate your confidence (1 to 5 hearts), add tasks.
-  - **Notes**: sticky notes, each with a topic you choose (or General). Filter by topic, search, pin, and pick a colour.
-  - **Recap**: every topic has a Recap button that shows all its notes in one readable list, with a quick box to add a note. You can also open it from the notebook button on a task, the Recap button on the Up next card, and inside the focus timer.
+  - **Notes**: sticky notes with highlighters, checklists, code and more, each with a topic you choose (or General). Filter by topic, search, pin, and pick a colour.
+  - **Recap**: every topic has a Recap button that shows all its notes in one readable list, with a quick box to add a note. **Test my memory** covers the highlighted parts until you tap them. You can also open it from the notebook button on a task, the Recap button on the Up next card, and inside the focus timer.
 - **Problems**: a DSA problem log with difficulty, solved / with hint / stuck, the pattern it uses, and a redo flag ("+ Today" turns a redo into a task). Shows stats and the patterns you've practised.
 - **Review**: your week-in-review card, tips on what to improve, study time per day, subject breakdown, weak topics, and a study heatmap. The week gets a grade stamp.
 - **Settings** (the gear button): your name and daily goal, focus and break length and chime, the day your week starts on, Day / Night / Auto look, **Fresh start**, and backup, restore or delete your data.
@@ -71,6 +73,8 @@ src/
   App.tsx           header, notebook tabs, and which page is open
   pages/            one folder per page: today, week, subjects, problems, review, settings
   components/       pieces shared by pages: focus timer, topic recap, Mochi, icons, small UI kit
+    notes/          note editor, read-only view, topic recap
+    buddy/          the Mochi chat and the things Mochi makes
     tasks/          task row, quick add, task editor, finish dialog
   logic/            plain functions and types, no UI: dates, weekly stats and tips, text to tasks, roadmaps
   store/            all app data (Zustand), old-save migration, pop-up messages

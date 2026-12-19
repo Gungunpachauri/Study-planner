@@ -1,10 +1,11 @@
 import { ArrowRight, CalendarHeart, Check, Flame, FolderClock, NotebookPen, Play, RotateCcw, Sparkles, Sprout, Target } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { MochiSays } from '../../components/Mochi';
-import { TopicRecap } from '../../components/TopicRecap';
+import { TopicRecap } from '../../components/notes/TopicRecap';
 import { SubjectIcon } from '../../components/icons';
 import { Empty, Ring } from '../../components/kit';
 import { FinishSheet } from '../../components/tasks/FinishSheet';
+import { Steps } from '../../components/tasks/Steps';
 import { QuickAdd } from '../../components/tasks/QuickAdd';
 import { TaskItem } from '../../components/tasks/TaskItem';
 import { addDays, fmtDay, fmtMin, greeting, todayStr } from '../../logic/dates';
@@ -103,6 +104,7 @@ export function TodayView({ go, showWeekOf }: { go: (t: Tab) => void; showWeekOf
             <div className="up-next-meta">
               <SubjectIcon subject={nextSubject} size={24} /> {nextSubject?.name} · {fmtMin(next.estimateMin)}
             </div>
+            <Steps task={next} />
             <div className="row">
               {focus?.taskId === next.id ? (
                 <button className="primary lg" onClick={() => useStore.getState().minimizeFocus(false)}>

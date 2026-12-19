@@ -24,7 +24,7 @@ export function TellMochi() {
     if (aiConfigured) {
       setBusy(true);
       try {
-        list = await (await import('../../cloud/ai')).askAI(text, ctx);
+        list = await (await import('../../cloud/ai')).askAI(text);
       } catch (e) {
         console.error('AI failed', e);
         setHint('The AI is not available right now, so I read this myself. Please check it.');
@@ -46,12 +46,7 @@ export function TellMochi() {
   const add = () => {
     const ready = drafts?.filter((d) => d.title.trim()) ?? [];
     if (!ready.length) return;
-    const st = useStore.getState();
-    let general = subjects.find((s) => s.name.toLowerCase() === 'general')?.id;
-    const ids = ready.map((d) => {
-      const subjectId = d.subjectId ?? (general ??= st.addSubject('General', undefined, 'star'));
-      return st.addTask({ ...d, title: d.title.trim(), subjectId, estimateMin: clampMin(d.estimateMin) });
-    });
+    const ids = useStore.getState().addDrafts(ready);
     toast({
       icon: ListChecks,
       text: `${ids.length} task${ids.length === 1 ? '' : 's'} added`,
@@ -68,12 +63,12 @@ export function TellMochi() {
         <Mochi mood={busy ? 'think' : drafts ? 'cheer' : 'happy'} size={52} className="sticker" />
         <div>
           <h3>Tell Mochi your plan</h3>
-          <p className="muted">Write it like a message. I’ll turn it into your list.</p>
+          <p className="muted">Write it like a message, or paste a topic with its subtopics.</p>
         </div>
       </div>
 
       <textarea
-        rows={3}
+        rows={4}
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
@@ -114,6 +109,17 @@ export function TellMochi() {
                 </label>
                 <input type="date" value={d.date ?? ''} onChange={(e) => edit(i, { date: e.target.value || null })} aria-label="Day (empty means Someday)" />
               </div>
+              {d.steps && (
+                <div className="tell-steps">
+                  <span className="label">{d.steps.length} subtopics</span>
+                  {d.steps.map((s, n) => (
+                    <span key={n} className="tell-step">
+                      {s.text}
+                      <button className="ghost round xs" onClick={() => edit(i, { steps: d.steps?.filter((_, k) => k !== n) })} aria-label={`Remove ${s.text}`}><X size={12} /></button>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
           <div className="row between wrap">

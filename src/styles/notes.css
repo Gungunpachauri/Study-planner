@@ -29,12 +29,7 @@
   padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; box-shadow: var(--sh);
 }
 .note-editor .big-input { color: var(--on); border-bottom-color: rgb(61 44 62 / 0.4); }
-.note-editor .big-input::placeholder, .note-text::placeholder { color: rgb(61 44 62 / 0.45); }
-.note-text {
-  min-height: 40vh; border: none; padding: 2px; font-size: 1rem; line-height: 28px; color: var(--on);
-  background: repeating-linear-gradient(transparent 0 27px, rgb(61 44 62 / 0.13) 27px 28px);
-}
-.note-text:focus { box-shadow: none; }
+.note-editor .big-input::placeholder { color: rgb(61 44 62 / 0.45); }
 .pinned { background: var(--pink) !important; color: var(--on) !important; }
 
 /* ---------- topic recap ---------- */
@@ -50,7 +45,56 @@
 }
 .recap-note:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--line); }
 .recap-note h4 { margin: 0 0 4px; font-family: var(--display); font-size: 1.1rem; font-weight: 700; }
-.recap-note p { white-space: pre-wrap; line-height: 1.6; }
-.recap-note.editing { cursor: default; display: flex; flex-direction: column; gap: 8px; transform: none; }
-.recap-note.editing input, .recap-note.editing textarea { background: rgb(255 255 255 / 0.7); color: var(--on); }
 .recap-add { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--page-2); border: 2px dashed var(--line); border-radius: 18px; }
+
+/* ---------- formatted text: the editor and read-only notes ---------- */
+.toolbar {
+  position: sticky; top: -22px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-radius: 14px;
+  background: #fffdfa; border: 2px solid var(--line);
+}
+.tools { display: inline-flex; align-items: center; gap: 2px; padding-right: 6px; border-right: 2px dashed rgb(61 44 62 / 0.2); }
+.tools:last-child { border-right: none; padding-right: 0; }
+.toolbar button { width: 32px; height: 32px; padding: 0; border: none; box-shadow: none; background: transparent; border-radius: 9px; color: var(--on); }
+.toolbar button:hover { transform: none; background: rgb(61 44 62 / 0.08); }
+.toolbar button:active { transform: scale(0.92); }
+.toolbar button.on { background: var(--pink); }
+.markers { gap: 5px; padding-left: 4px; color: var(--on); }
+.toolbar button.marker { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--line); }
+.toolbar button.marker.on { box-shadow: 0 0 0 2px #fffdfa, 0 0 0 4px var(--line); }
+.rich { color: var(--on); line-height: 1.7; overflow-wrap: anywhere; }
+.rich:not(.view) { min-height: 36vh; padding: 4px 2px; outline: none; }
+/* See-through, so highlight colours stay visible. */
+.rich ::selection { background: rgb(61 44 62 / 0.22); color: inherit; }
+.rich > :first-child { margin-top: 0; }
+.rich > :last-child { margin-bottom: 0; }
+.rich p { margin: 0 0 6px; min-height: 1.7em; }
+.rich h3 { display: block; font-size: 1.15rem; margin: 14px 0 4px; }
+.rich ul, .rich ol { margin: 0 0 8px; padding-left: 24px; }
+.rich li p { margin: 0; }
+.rich mark { color: inherit; padding: 1px 3px; border-radius: 5px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.rich code { font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; background: rgb(255 255 255 / 0.65); border-radius: 5px; padding: 1px 5px; }
+.rich pre { background: #3d2c3e; color: #fff1f7; border-radius: 12px; padding: 12px 14px; margin: 0 0 8px; overflow-x: auto; line-height: 1.5; }
+.rich pre code { background: none; padding: 0; overflow-wrap: normal; }
+.rich blockquote { margin: 0 0 8px; padding-left: 12px; border-left: 4px solid var(--pink-d); font-style: italic; }
+.rich a { font-weight: 700; text-decoration: underline; }
+.rich ul[data-type='taskList'] { list-style: none; padding-left: 0; }
+.rich ul[data-type='taskList'] li { display: flex; gap: 8px; align-items: baseline; }
+.rich ul[data-type='taskList'] li > div { flex: 1; min-width: 0; }
+.rich ul[data-type='taskList'] input { width: 16px; height: 16px; accent-color: var(--pink-d); }
+.rich li[data-checked='true'] > div { text-decoration: line-through; opacity: 0.6; }
+.rich.view input { pointer-events: none; }
+.rich p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; color: rgb(61 44 62 / 0.5); }
+
+/* "Test my memory": highlights are covered until tapped. */
+.recap-hint { margin: -6px 0 14px; font-weight: 700; font-size: 0.9rem; }
+.recall mark { cursor: pointer; }
+.recall mark:not(.shown) { color: transparent !important; background: #3d2c3e !important; }
+.recall mark:not(.shown) * { color: transparent !important; background: none !important; }
+
+@media (max-width: 820px) {
+  .note-editor { padding: 12px; }
+  /* One row to swipe, so there is room to write. */
+  .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tools { flex-shrink: 0; }
+  .toolbar button { width: 34px; height: 34px; }
+}

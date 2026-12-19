@@ -1,14 +1,15 @@
-import { Check, NotebookPen, Play, RotateCcw } from 'lucide-react';
+import { Check, ListChecks, NotebookPen, Play, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { addDays, fmtDay, fmtMin, todayStr } from '../../logic/dates';
 import type { Task } from '../../logic/types';
 import { useStore } from '../../store/store';
 import { toast } from '../../store/toast';
 import { Menu } from '../Menu';
-import { TopicRecap } from '../TopicRecap';
+import { TopicRecap } from '../notes/TopicRecap';
 import { KindTag, SubjectIcon } from '../icons';
 import { Sheet } from '../kit';
 import { FinishSheet } from './FinishSheet';
+import { Steps, stepsDone } from './Steps';
 import { TaskEditor } from './TaskEditor';
 
 export function TaskItem({ task, compact, showDate, draggable }: { task: Task; compact?: boolean; showDate?: boolean; draggable?: boolean }) {
@@ -18,6 +19,7 @@ export function TaskItem({ task, compact, showDate, draggable }: { task: Task; c
   const [finishing, setFinishing] = useState(false);
   const [editing, setEditing] = useState(false);
   const [recap, setRecap] = useState(false);
+  const [open, setOpen] = useState(false);
   const noteCount = useStore((s) => (task.topicId ? s.notes.filter((n) => n.topicId === task.topicId).length : 0));
   const done = task.status === 'done';
   const today = todayStr();
@@ -61,7 +63,19 @@ export function TaskItem({ task, compact, showDate, draggable }: { task: Task; c
           </span>
           {task.kind !== 'learn' && <KindTag kind={task.kind} />}
           {showDate && task.date && <span>{fmtDay(task.date)}</span>}
+          {!!task.steps?.length && (
+            <button
+              type="button"
+              className={`steps-toggle ${open ? 'on' : ''}`}
+              aria-expanded={open}
+              title={open ? 'Hide subtopics' : 'Show subtopics'}
+              onClick={(e) => { e.stopPropagation(); setOpen(!open); }}
+            >
+              <ListChecks size={13} strokeWidth={2.6} /> {stepsDone(task)} subtopics
+            </button>
+          )}
         </div>
+        {open && <div onClick={(e) => e.stopPropagation()}><Steps task={task} /></div>}
       </div>
       <div className="task-actions">
         {topic && (
